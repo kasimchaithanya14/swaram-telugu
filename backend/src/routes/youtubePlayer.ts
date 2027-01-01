@@ -1,0 +1,196 @@
+import { Router } from 'express';
+import { config } from '../config';
+import { YouTubeMetadataProvider } from '../providers/youtube';
+
+const router = Router();
+const ytProvider = new YouTubeMetadataProvider();
+const VIDEO_ID_RE = /^[a-zA-Z0-9_-]{11}$/;
+
+function escapeHtml(raw: string): string {
+  return raw
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+router.get('/status', (_req, res) => {
+  res.json({
+    configured: Boolean(config.youtubeApiKey),
+    embedMode: 'official_iframe',
+  });
+});
+
+/**
+ * Resolves a song query (e.g., "Butta Bomma Ala Vaikunthapurramuloo") to an official
+ * embeddable YouTube videoId for full-length playback inside SWARAA's official IFrame player.
+ */
+router.get('/resolve', async (req, res) => {
+  const q = String(req.query.q || '').trim();
+  if (!q) {
+    res.status(400).json({ error: 'Query parameter "q" is required.' });
+    return;
+  }
+  if (!config.youtubeApiKey) {
+    res.status(400).json({
+      error: 'YOUTUBE_API_KEY is not configured in backend/.env yet.',
+      setupUrl: 'https://console.cloud.google.com/apis/library/youtube.googleapis.com',
+    });
+    return;
+  }
+  const results = await ytProvider.search(q, { limit: 3 });
+  if (results.length === 0) {
+    res.status(404).json({ error: 'No embeddable official YouTube track found.' });
+    return;
+  }
+  const top = results[0];
+  res.json({
+    videoId: top.externalId,
+    title: top.title,
+    channel: top.singers[0] || 'YouTube',
+    artworkUrl: top.artworkUrl,
+    officialUrl: top.officialUrl,
+    embedUrl: `https://www.youtube.com/embed/${top.externalId}?autoplay=1&rel=0&modestbranding=1`,
+    playerPageUrl: `${config.publicBaseUrl}/player/youtube?v=${encodeURIComponent(top.externalId || '')}&title=${encodeURIComponent(top.title)}&artist=${encodeURIComponent(top.singers[0] || '')}`,
+  });
+});
+
+/**
+ * Cinematic standalone SWARAA official YouTube Embedded Player page.
+ * Works on both web popups and Android WebViews while preserving YouTube's official IFrame player.
+ */
+router.get('/embed', (req, res) => {
+  const videoId = String(req.query.v || '').trim();
+  if (!VIDEO_ID_RE.test(videoId)) {
+    res.status(400).send('Invalid YouTube video ID.');
+    return;
+  }
+  const title = escapeHtml(String(req.query.title || 'SWARAA Track'));
+  const artist = escapeHtml(String(req.query.artist || 'Official YouTube Embed'));
+  const appName = escapeHtml(config.appName);
+
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  res.send(`<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>${title} — ${appName}</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      color: #FAF3ED;
+      background: radial-gradient(circle at 20% 0%, #4A0E27 0%, #190B1E 45%, #07060B 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .shell {
+      width: 100%;
+      max-width: 920px;
+      background: rgba(23, 16, 34, 0.85);
+      border: 1px solid rgba(253, 232, 220, 0.14);
+      border-radius: 26px;
+      padding: 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+    }
+    .top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      font-size: 13px;
+      color: #FFA552;
+    }
+    .dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: linear-gradient(135deg, #FF8C42, #E03E52);
+      box-shadow: 0 0 12px #FF7A3D;
+    }
+    .badge {
+      font-size: 11px; font-weight: 700;
+      color: #38C98F;
+      background: rgba(56, 201, 143, 0.16);
+      border: 1px solid rgba(56, 201, 143, 0.45);
+      border-radius: 999px;
+      padding: 4px 10px;
+    }
+    .frame-wrap {
+      position: relative;
+      width: 100%;
+      padding-bottom: 56.25%;
+      border-radius: 18px;
+      overflow: hidden;
+      background: #000;
+    }
+    iframe {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%; border: 0;
+    }
+    .meta {
+      margin-top: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    h1 { font-size: 20px; font-weight: 700; }
+    p { font-size: 13px; color: #C4A7B3; margin-top: 4px; }
+    .actions { display: flex; gap: 10px; }
+    a.btn {
+      text-decoration: none;
+      font-size: 13px; font-weight: 700;
+      padding: 10px 16px; border-radius: 14px;
+      border: 1px solid rgba(253, 232, 220, 0.18);
+      color: #FAF3ED;
+    }
+    a.btn.primary {
+      background: linear-gradient(135deg, #FF8C42, #E03E52);
+      border: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="top">
+      <div class="brand"><span class="dot"></span>${appName}</div>
+      <div class="badge">Official YouTube Embed • Full Song</div>
+    </div>
+    <div class="frame-wrap">
+      <iframe
+        src="https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0&modestbranding=1"
+        title="${title}"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+        allowfullscreen>
+      </iframe>
+    </div>
+    <div class="meta">
+      <div>
+        <h1>${title}</h1>
+        <p>${artist}</p>
+      </div>
+      <div class="actions">
+        <a class="btn" href="https://www.youtube.com/watch?v=${videoId}" target="_blank" rel="noopener">Open on YouTube</a>
+        <a class="btn primary" href="/">Back to ${appName}</a>
+      </div>
+    </div>
+  </div>
+</body>
+</html>`);
+});
+
+export default router;

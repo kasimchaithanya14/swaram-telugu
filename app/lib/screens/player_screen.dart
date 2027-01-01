@@ -10,6 +10,7 @@ import '../theme/raaga_theme.dart';
 import '../widgets/audio_waveform.dart';
 import '../widgets/raaga_widgets.dart';
 import 'lyrics_screen.dart';
+import 'youtube_embed_screen.dart';
 
 class PlayerScreen extends StatefulWidget {
   const PlayerScreen({super.key});
@@ -168,16 +169,33 @@ class _PlayerScreenState extends State<PlayerScreen> {
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(color: RaagaColors.warning.withValues(alpha: 0.5)),
                         ),
-                        child: const Row(
+                        child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(Icons.info_outline_rounded, size: 15, color: RaagaColors.warning),
-                            SizedBox(width: 6),
-                            Flexible(
+                            const Icon(Icons.info_outline_rounded, size: 15, color: RaagaColors.warning),
+                            const SizedBox(width: 6),
+                            const Flexible(
                               child: Text(
-                                'Provider only supplies a 30s licensed preview. Tap Official below for full playback.',
+                                '30s iTunes preview only.',
                                 style: TextStyle(fontSize: 11, color: Colors.white),
                               ),
+                            ),
+                            const SizedBox(width: 6),
+                            TextButton(
+                              style: TextButton.styleFrom(
+                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                minimumSize: Size.zero,
+                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                foregroundColor: RaagaColors.saffron,
+                              ),
+                              onPressed: () {
+                                state.audio.pause();
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(builder: (_) => YouTubeEmbedScreen(song: song)),
+                                );
+                              },
+                              child: const Text('Play Full Song', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800)),
                             ),
                           ],
                         ),

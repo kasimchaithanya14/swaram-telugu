@@ -249,4 +249,9 @@ class ApiClient {
       });
   Future<void> pauseSpotify() async => _post('/api/spotify/pause');
   Future<Map<String, dynamic>> cleanupFillerTracks() => _post('/api/spotify/cleanup-filler');
+
+  // Official YouTube Embedded Player (full-length free songs via official IFrame embed)
+  Future<Map<String, dynamic>> getYouTubeStatus() => _get('/api/youtube/status');
+  Future<Map<String, dynamic>> resolveYouTubeEmbed(String query) =>
+      _get('/api/youtube/resolve?q=${Uri.encodeQueryComponent(query)}');
 }

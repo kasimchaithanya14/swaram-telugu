@@ -17,37 +17,39 @@ interface YouTubeSearchItem {
 }
 
 /**
- * YouTube Data API v3 Adapter (STRICTLY metadata & official video discovery ONLY).
- * - Requires `YOUTUBE_API_KEY` in backend `.env`.
- * - Does NOT extract audio, proxy streams, download, or bypass YouTube restrictions.
- * - Playback mode is ALWAYS `external_only` with an official YouTube watch URL.
+ * YouTube Data API v3 Adapter (Official Embedded Player & Metadata Discovery).
+ * - Requires free `YOUTUBE_API_KEY` in backend `.env`.
+ * - Does NOT extract audio, proxy streams, download MP3s, or bypass YouTube restrictions.
+ * - Plays complete official Telugu movie songs strictly via YouTube's official IFrame Embed Player.
  */
 export class YouTubeMetadataProvider implements MusicProviderAdapter {
   get status() {
     return {
       id: 'youtube_meta',
-      displayName: 'YouTube Discovery (Open Official)',
+      displayName: 'YouTube Official Embed (Full Songs)',
       providerType: 'metadata_only' as const,
       requiresApiKey: true,
       isConfigured: Boolean(config.youtubeApiKey),
-      allowsStreaming: false,
+      allowsStreaming: Boolean(config.youtubeApiKey), // Official IFrame embed only
       allowsDownload: false,
       allowsLyrics: false,
-      attributionText: 'Video metadata provided by YouTube Data API v3. Audio is never extracted; opens officially in YouTube.',
+      attributionText:
+        'Official YouTube embedded player via YouTube Data API v3. Audio is never extracted or downloaded.',
       officialUrl: 'https://www.youtube.com',
     };
   }
 
   async search(query: string, options: SearchOptions = {}): Promise<ProviderSong[]> {
     if (!config.youtubeApiKey) return [];
-    const limit = Math.min(Math.max(options.limit || 8, 1), 20);
+    const limit = Math.min(Math.max(options.limit || 12, 1), 25);
     const url = new URL('https://www.googleapis.com/youtube/v3/search');
     url.searchParams.set('key', config.youtubeApiKey);
     url.searchParams.set('part', 'snippet');
     url.searchParams.set('type', 'video');
+    url.searchParams.set('videoEmbeddable', 'true'); // Only return videos that permit official embedding!
     url.searchParams.set('videoCategoryId', '10'); // Music category
     url.searchParams.set('maxResults', String(limit));
-    url.searchParams.set('q', /telugu/i.test(query) ? query : `${query} telugu song`);
+    url.searchParams.set('q', /telugu/i.test(query) ? query : `${query} telugu full song`);
 
     try {
       const res = await fetchWithTimeout(url.toString());
@@ -57,9 +59,14 @@ export class YouTubeMetadataProvider implements MusicProviderAdapter {
         .filter((i) => Boolean(i.id?.videoId && i.snippet?.title))
         .map((i) => {
           const videoId = i.id!.videoId!;
-          const title = i.snippet!.title!.replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/&quot;/g, '"');
+          const title = i
+            .snippet!.title!.replace(/&amp;/g, '&')
+            .replace(/&#39;/g, "'")
+            .replace(/&quot;/g, '"');
           const channel = i.snippet!.channelTitle || 'YouTube';
           const year = i.snippet!.publishedAt ? Number(i.snippet!.publishedAt.slice(0, 4)) : null;
+          const embedUrl = `https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0&modestbranding=1`;
+
           return {
             id: `yt_${videoId}`,
             dedupKey: buildDedupKey({
@@ -75,7 +82,7 @@ export class YouTubeMetadataProvider implements MusicProviderAdapter {
             durationMs: 0,
             releaseYear: Number.isFinite(year) ? year : null,
             language: 'Telugu',
-            genre: 'Telugu',
+            genre: 'Telugu Cinema',
             moods: [],
             artworkUrl: i.snippet!.thumbnails?.high?.url || i.snippet!.thumbnails?.medium?.url || null,
             providerId: 'youtube_meta',
@@ -85,8 +92,16 @@ export class YouTubeMetadataProvider implements MusicProviderAdapter {
             streamUrl: null, // NEVER extract YouTube audio
             downloadUrl: null, // NEVER download from YouTube
             officialUrl: `https://www.youtube.com/watch?v=${videoId}`,
+            qualityStreams: {
+              high: {
+                url: embedUrl,
+                format: 'youtube_embed',
+                label: 'Official YouTube Embed (Full Song)',
+              },
+            },
             isDownloadable: false,
-            licenseInfo: 'Metadata only via YouTube Data API v3. Opens official YouTube app/page.',
+            licenseInfo:
+              'Official YouTube IFrame Embed via YouTube Data API v3. Zero audio extraction.',
             isAvailable: true,
           };
         });

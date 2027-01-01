@@ -222,6 +222,23 @@ describe('RAAGA API Server End-to-End', () => {
     assert.ok(fullOnlyRes.results.every((s) => s.playbackMode === 'full_stream' || s.playbackMode === 'local_file'));
   });
 
+  it('Serves official YouTube embed status and safe embed player HTML', async () => {
+    const status = (await (await fetch(`${baseUrl}/api/youtube/status`)).json()) as {
+      configured: boolean;
+      embedMode: string;
+    };
+    assert.equal(status.embedMode, 'official_iframe');
+
+    const bad = await fetch(`${baseUrl}/api/youtube/embed?v=invalid`);
+    assert.equal(bad.status, 400);
+
+    const ok = await fetch(`${baseUrl}/api/youtube/embed?v=dQw4w9WgXcQ&title=Test+Song&artist=Test+Artist`);
+    assert.equal(ok.status, 200);
+    const html = await ok.text();
+    assert.ok(html.includes('https://www.youtube.com/embed/dQw4w9WgXcQ'));
+    assert.ok(html.includes('SWARAA'));
+  });
+
   it('Reports Spotify status and cleans up non-movie filler tracks', async () => {
     const status = (await (await fetch(`${baseUrl}/api/spotify/status`)).json()) as {
       connected: boolean;

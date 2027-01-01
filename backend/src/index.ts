@@ -14,6 +14,7 @@ import searchRouter from './routes/search';
 import settingsRouter from './routes/settings';
 import songsRouter from './routes/songs';
 import spotifyRouter from './routes/spotify';
+import youtubePlayerRouter from './routes/youtubePlayer';
 import { seedDatabase } from './services/seed';
 
 export function createApp() {
@@ -43,6 +44,7 @@ export function createApp() {
   app.use('/api/radio', radioRouter);
   app.use('/api/settings', settingsRouter);
   app.use('/api/spotify', spotifyRouter);
+  app.use('/api/youtube', youtubePlayerRouter);
   app.use('/api/admin', adminRouter);
 
   // Serve built Flutter Web app directly at "/" when available

@@ -119,20 +119,15 @@ export class ProviderRegistry {
     }
 
     const deduped = deduplicateSongs(allTracks);
-    // Always prioritize full-length authorized streams & local uploads ahead of 30s previews!
-    const modeRank = (mode: string) => {
-      switch (mode) {
-        case 'local_file':
-          return 4;
-        case 'full_stream':
-          return 3;
-        case 'preview_30s':
-          return 2;
-        default:
-          return 1;
-      }
+    // Always prioritize full-length authorized streams, local uploads & official YouTube embeds ahead of 30s previews!
+    const modeRank = (mode: string, providerId: string) => {
+      if (mode === 'local_file') return 5;
+      if (mode === 'full_stream') return 4;
+      if (providerId === 'youtube_meta') return 3;
+      if (mode === 'preview_30s') return 2;
+      return 1;
     };
-    deduped.sort((a, b) => modeRank(b.playbackMode) - modeRank(a.playbackMode));
+    deduped.sort((a, b) => modeRank(b.playbackMode, b.providerId) - modeRank(a.playbackMode, a.providerId));
 
     return {
       songs: deduped,

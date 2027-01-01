@@ -6,6 +6,7 @@ import '../models/models.dart';
 import '../screens/album_screen.dart';
 import '../screens/artist_screen.dart';
 import '../screens/lyrics_screen.dart';
+import '../screens/youtube_embed_screen.dart';
 import '../state/app_state.dart';
 import '../theme/raaga_theme.dart';
 import 'raaga_widgets.dart';
@@ -54,6 +55,19 @@ Future<void> showSongOptionsSheet(BuildContext context, Song song) async {
             ],
           ),
           const Divider(height: 24, color: RaagaColors.hairlineDark),
+          ListTile(
+            leading: const Icon(Icons.play_circle_fill_rounded, color: RaagaColors.saffron),
+            title: const Text('Play Full Song (YouTube Embed)'),
+            subtitle: const Text('Free official embedded player inside SWARAA'),
+            onTap: () {
+              Navigator.pop(ctx);
+              state.audio.pause();
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => YouTubeEmbedScreen(song: song)),
+              );
+            },
+          ),
           if (song.canPlayInApp)
             ListTile(
               leading: const Icon(Icons.play_arrow_rounded, color: RaagaColors.saffron),

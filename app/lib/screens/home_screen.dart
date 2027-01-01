@@ -9,6 +9,7 @@ import '../widgets/song_options_sheet.dart';
 import 'artist_screen.dart';
 import 'search_screen.dart';
 import 'settings_screen.dart';
+import 'youtube_embed_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   final VoidCallback onOpenProfile;
@@ -442,8 +443,15 @@ class HomeScreen extends StatelessWidget {
   }
 
   Future<void> _openOrPlay(BuildContext context, AppState state, Song song, List<Song> queue) async {
-    if (song.canPlayInApp) {
+    if (song.isFullLength) {
       await state.playSong(song, queue: queue);
+    } else if (song.providerId == 'youtube_meta' || song.isPreviewOnly) {
+      await state.audio.pause();
+      if (!context.mounted) return;
+      await Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => YouTubeEmbedScreen(song: song)),
+      );
     } else if (song.officialUrl != null && song.officialUrl!.isNotEmpty) {
       await launchUrl(Uri.parse(song.officialUrl!), mode: LaunchMode.externalApplication);
     } else {

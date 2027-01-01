@@ -6,6 +6,7 @@ import '../state/app_state.dart';
 import '../theme/raaga_theme.dart';
 import '../widgets/raaga_widgets.dart';
 import '../widgets/song_options_sheet.dart';
+import 'youtube_embed_screen.dart';
 
 class SearchScreen extends StatefulWidget {
   final String? initialQuery;
@@ -201,8 +202,15 @@ class _SearchScreenState extends State<SearchScreen> {
                                   isFavorite: state.isFavorite(song.id),
                                   onFavorite: () => state.toggleFavorite(song),
                                   onTap: () async {
-                                    if (song.canPlayInApp) {
+                                    if (song.isFullLength) {
                                       await state.playSong(song, queue: _results);
+                                    } else if (song.providerId == 'youtube_meta' || song.isPreviewOnly) {
+                                      await state.audio.pause();
+                                      if (!context.mounted) return;
+                                      await Navigator.push(
+                                        context,
+                                        MaterialPageRoute(builder: (_) => YouTubeEmbedScreen(song: song)),
+                                      );
                                     } else if (song.officialUrl != null) {
                                       await launchUrl(Uri.parse(song.officialUrl!), mode: LaunchMode.externalApplication);
                                     }
