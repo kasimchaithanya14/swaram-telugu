@@ -209,19 +209,23 @@ router.post('/refresh-online', async (req, res) => {
 
   const targets = requestedIds
     ? categories.filter((c) => requestedIds.includes(c.id))
-    : categories.slice(0, 8);
+    : categories;
 
-  const summary: Record<string, number> = {};
+  const summary: Record<string, { total: number; fullLength: number; preview: number }> = {};
 
   for (const cat of targets) {
-    if (cat.id === 'top_singers' || cat.id === 'music_directors') continue;
-    const { songs } = await providerRegistry.searchAll(cat.search_query, { limit: 12 }, true);
-    let saved = 0;
+    const { songs } = await providerRegistry.searchAll(cat.search_query, { limit: 20 }, true);
+    let fullLength = 0;
+    let preview = 0;
     for (const s of songs) {
       upsertSongToDb(s, cat.id);
-      saved++;
+      if (s.playbackMode === 'full_stream' || s.playbackMode === 'local_file') {
+        fullLength++;
+      } else if (s.playbackMode === 'preview_30s') {
+        preview++;
+      }
     }
-    summary[cat.id] = saved;
+    summary[cat.id] = { total: songs.length, fullLength, preview };
   }
 
   res.json({

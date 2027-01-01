@@ -15,14 +15,14 @@ export const DISCOVER_CATEGORIES = [
   { id: 'mass_beats', title: 'Mass Beats', titleTe: 'మాస్ బీట్స్', type: 'mood', accent: '#F26419', query: 'telugu mass dance songs dsp', order: 8 },
   { id: 'folk', title: 'Telugu Folk Songs', titleTe: 'తెలుగు జానపద గీతాలు', type: 'genre', accent: '#D97706', query: 'telugu folk janapada songs', order: 9 },
   { id: 'devotional', title: 'Telugu Devotional Songs', titleTe: 'తెలుగు భక్తి గీతాలు', type: 'genre', accent: '#E09F3E', query: 'telugu devotional annamacharya', order: 10 },
-  { id: 'sad', title: 'Sad and Emotional Songs', titleTe: 'బాధాకరమైన & ఎమోషనల్ పాటలు', type: 'mood', accent: '#5A189A', query: 'sad emotional telugu songs', order: 11 },
-  { id: 'love_failure', title: 'Love Failure Songs', titleTe: 'లవ్ ఫెయిల్యూర్ పాటలు', type: 'mood', accent: '#6F1D3A', query: 'telugu heartbreak love failure songs', order: 12 },
-  { id: 'instrumental', title: 'Instrumental Music', titleTe: 'ఇన్స్ట్రుమెంటల్ సంగీతం', type: 'genre', accent: '#3D5A80', query: 'telugu carnatic instrumental flute veena', order: 13 },
-  { id: 'top_singers', title: 'Top Telugu Singers', titleTe: 'ప్రముఖ తెలుగు గాయకులు', type: 'editorial', accent: '#B5179E', query: 'telugu singers', order: 14 },
-  { id: 'music_directors', title: 'Popular Music Directors', titleTe: 'ప్రముఖ సంగీత దర్శకులు', type: 'editorial', accent: '#DC2F02', query: 'mm keeravani devi sri prasad thaman', order: 15 },
-  { id: 'soundtracks', title: 'Popular Telugu Movie Soundtracks', titleTe: 'ప్రముఖ సినిమా సౌండ్‌ట్రాక్స్', type: 'section', accent: '#9D0208', query: 'baahubali rrr pushpa sita ramam telugu', order: 16 },
-  { id: 'decade_2000s', title: '2000s Golden Era', titleTe: '2000ల స్వర్ణయుగం', type: 'decade', accent: '#E85D04', query: '2000s telugu hits mani sharma', order: 17 },
-  { id: 'decade_2010s', title: '2010s Blockbusters', titleTe: '2010ల బ్లాక్‌బస్టర్స్', type: 'decade', accent: '#7209B7', query: '2010s telugu movie songs', order: 18 },
+  { id: 'sad', title: 'Sad and Emotional Songs', titleTe: 'బాధాకరమైన & ఎమోషనల్ పాటలు', type: 'mood', accent: '#5A189A', query: 'telugu sad melody songs', order: 11 },
+  { id: 'love_failure', title: 'Love Failure Songs', titleTe: 'లవ్ ఫెయిల్యూర్ పాటలు', type: 'mood', accent: '#6F1D3A', query: 'telugu breakup love songs', order: 12 },
+  { id: 'instrumental', title: 'Instrumental Music', titleTe: 'ఇన్స్ట్రుమెంటల్ సంగీతం', type: 'genre', accent: '#3D5A80', query: 'carnatic flute veena instrumental', order: 13 },
+  { id: 'top_singers', title: 'Top Telugu Singers', titleTe: 'ప్రముఖ తెలుగు గాయకులు', type: 'editorial', accent: '#B5179E', query: 'SP Balasubrahmanyam Chithra telugu', order: 14 },
+  { id: 'music_directors', title: 'Popular Music Directors', titleTe: 'ప్రముఖ సంగీత దర్శకులు', type: 'editorial', accent: '#DC2F02', query: 'MM Keeravani Ilaiyaraaja telugu', order: 15 },
+  { id: 'soundtracks', title: 'Popular Telugu Movie Soundtracks', titleTe: 'ప్రముఖ సినిమా సౌండ్‌ట్రాక్స్', type: 'section', accent: '#9D0208', query: 'Baahubali Sita Ramam Pushpa telugu', order: 16 },
+  { id: 'decade_2000s', title: '2000s Golden Era', titleTe: '2000ల స్వర్ణయుగం', type: 'decade', accent: '#E85D04', query: 'Mani Sharma telugu songs', order: 17 },
+  { id: 'decade_2010s', title: '2010s Blockbusters', titleTe: '2010ల బ్లాక్‌బస్టర్స్', type: 'decade', accent: '#7209B7', query: 'Devi Sri Prasad telugu hits', order: 18 },
 ];
 
 export const FEATURED_ARTISTS = [
