@@ -6,13 +6,15 @@ import {
   clearSpotifyAuth,
   getStoredSpotifyAuth,
   getValidSpotifyAccessToken,
+  hasDistinctSpotifySecret,
   mapSpotifyTrack,
   saveSpotifyAuth,
 } from '../providers/spotify';
 import { fetchWithTimeout } from '../providers/types';
 
 const router = Router();
-const pendingStates = new Set<string>();
+// Stores state -> optional PKCE code_verifier for secret-less OAuth 2.0 PKCE
+const pendingStates = new Map<string, string | null>();
 
 const SPOTIFY_SCOPES = [
   'streaming',
@@ -28,9 +30,10 @@ const SPOTIFY_SCOPES = [
 
 router.get('/status', (_req, res) => {
   const auth = getStoredSpotifyAuth();
-  const configured = Boolean(config.spotifyClientId && config.spotifyClientSecret);
+  const configured = Boolean(config.spotifyClientId);
   res.json({
     credentialsConfigured: configured,
+    authMode: hasDistinctSpotifySecret() ? 'client_secret' : 'pkce',
     redirectUri: config.spotifyRedirectUri,
     connected: Boolean(auth),
     displayName: auth?.displayName || null,
@@ -40,19 +43,21 @@ router.get('/status', (_req, res) => {
   });
 });
 
-// Initiates official Spotify OAuth 2.0 Authorization Code flow
+// Initiates official Spotify OAuth 2.0 Authorization Code flow (auto-uses PKCE when no Client Secret is set!)
 router.get('/login', (_req, res) => {
-  if (!config.spotifyClientId || !config.spotifyClientSecret) {
+  if (!config.spotifyClientId) {
     res.status(400).json({
       error:
-        'Spotify credentials are not configured yet. Add SPOTIFY_CLIENT_ID and SPOTIFY_CLIENT_SECRET in backend/.env and restart the server.',
+        'SPOTIFY_CLIENT_ID is not configured yet. Add it in backend/.env and restart the server.',
       redirectUri: config.spotifyRedirectUri,
       dashboardUrl: 'https://developer.spotify.com/dashboard',
     });
     return;
   }
   const state = crypto.randomBytes(16).toString('hex');
-  pendingStates.add(state);
+  const useSecret = hasDistinctSpotifySecret();
+  const verifier = useSecret ? null : crypto.randomBytes(48).toString('base64url');
+  pendingStates.set(state, verifier);
   setTimeout(() => pendingStates.delete(state), 10 * 60_000);
 
   const authUrl = new URL('https://accounts.spotify.com/authorize');
@@ -62,6 +67,11 @@ router.get('/login', (_req, res) => {
   authUrl.searchParams.set('redirect_uri', config.spotifyRedirectUri);
   authUrl.searchParams.set('state', state);
   authUrl.searchParams.set('show_dialog', 'true');
+  if (verifier) {
+    const challenge = crypto.createHash('sha256').update(verifier).digest('base64url');
+    authUrl.searchParams.set('code_challenge_method', 'S256');
+    authUrl.searchParams.set('code_challenge', challenge);
+  }
 
   res.redirect(authUrl.toString());
 });
@@ -79,21 +89,30 @@ router.get('/callback', async (req, res) => {
     res.status(400).send('<h2>Invalid or expired Spotify login state.</h2><p><a href="/">Back to SWARAA</a></p>');
     return;
   }
+  const verifier = pendingStates.get(state) || null;
   pendingStates.delete(state);
 
   try {
-    const basic = Buffer.from(`${config.spotifyClientId}:${config.spotifyClientSecret}`).toString('base64');
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/x-www-form-urlencoded',
+    };
     const body = new URLSearchParams({
       grant_type: 'authorization_code',
       code,
       redirect_uri: config.spotifyRedirectUri,
     });
+    if (verifier) {
+      // Official OAuth 2.0 PKCE token exchange (no Client Secret needed!)
+      body.set('client_id', config.spotifyClientId);
+      body.set('code_verifier', verifier);
+    } else {
+      const basic = Buffer.from(`${config.spotifyClientId}:${config.spotifyClientSecret}`).toString('base64');
+      headers.Authorization = `Basic ${basic}`;
+    }
+
     const tokenRes = await fetchWithTimeout('https://accounts.spotify.com/api/token', {
       method: 'POST',
-      headers: {
-        Authorization: `Basic ${basic}`,
-        'Content-Type': 'application/x-www-form-urlencoded',
-      },
+      headers,
       body: body.toString(),
     });
 

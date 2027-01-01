@@ -50,8 +50,17 @@ export function clearSpotifyAuth(): void {
   db.prepare(`DELETE FROM app_settings WHERE user_id = ? AND key = ?`).run(userId, AUTH_SETTING_KEY);
 }
 
+export function hasDistinctSpotifySecret(): boolean {
+  return Boolean(
+    config.spotifyClientSecret &&
+      config.spotifyClientSecret.trim().length > 0 &&
+      config.spotifyClientSecret.trim() !== config.spotifyClientId.trim()
+  );
+}
+
 /**
  * Returns a valid Spotify user access token, automatically refreshing when near expiry.
+ * Supports BOTH standard Client Secret flow and secret-less OAuth 2.0 PKCE flow.
  */
 export async function getValidSpotifyAccessToken(): Promise<string | null> {
   const auth = getStoredSpotifyAuth();
@@ -59,20 +68,27 @@ export async function getValidSpotifyAccessToken(): Promise<string | null> {
   if (Date.now() < auth.expiresAt - 60_000 && auth.accessToken) {
     return auth.accessToken;
   }
-  if (!config.spotifyClientId || !config.spotifyClientSecret) return null;
+  if (!config.spotifyClientId) return null;
 
-  const basic = Buffer.from(`${config.spotifyClientId}:${config.spotifyClientSecret}`).toString('base64');
+  const useSecret = hasDistinctSpotifySecret();
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/x-www-form-urlencoded',
+  };
   const body = new URLSearchParams({
     grant_type: 'refresh_token',
     refresh_token: auth.refreshToken,
   });
 
+  if (useSecret) {
+    const basic = Buffer.from(`${config.spotifyClientId}:${config.spotifyClientSecret}`).toString('base64');
+    headers.Authorization = `Basic ${basic}`;
+  } else {
+    body.set('client_id', config.spotifyClientId);
+  }
+
   const res = await fetchWithTimeout('https://accounts.spotify.com/api/token', {
     method: 'POST',
-    headers: {
-      Authorization: `Basic ${basic}`,
-      'Content-Type': 'application/x-www-form-urlencoded',
-    },
+    headers,
     body: body.toString(),
   });
   if (!res.ok) return null;
@@ -174,7 +190,7 @@ export class SpotifyProvider implements MusicProviderAdapter {
       displayName: 'Spotify Official (Connect Account)',
       providerType: 'licensed_api' as const,
       requiresApiKey: true,
-      isConfigured: Boolean(config.spotifyClientId && config.spotifyClientSecret && auth),
+      isConfigured: Boolean(config.spotifyClientId && auth),
       allowsStreaming: Boolean(auth?.product === 'premium'),
       allowsDownload: false,
       allowsLyrics: false,
