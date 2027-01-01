@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import cors from 'cors';
 import express from 'express';
 import { config } from './config';
@@ -40,6 +42,32 @@ export function createApp() {
   app.use('/api/radio', radioRouter);
   app.use('/api/settings', settingsRouter);
   app.use('/api/admin', adminRouter);
+
+  // Serve built Flutter Web app directly at "/" when available
+  const flutterWebDir = path.resolve(__dirname, '../../app/build/web');
+  const flutterIndex = path.join(flutterWebDir, 'index.html');
+  if (fs.existsSync(flutterIndex)) {
+    app.use(express.static(flutterWebDir));
+    app.get(/^\/(?!api\/|uploads\/|health$).*/, (_req, res) => {
+      res.sendFile(flutterIndex);
+    });
+  } else {
+    app.get('/', (_req, res) => {
+      res.json({
+        appName: config.appName,
+        status: 'ok',
+        message: `${config.appName} API server is running.`,
+        endpoints: {
+          health: '/health',
+          home: '/api/discover/home',
+          search: '/api/search?q=Butta+Bomma',
+          providers: '/api/discover/providers',
+          explore: '/api/discover/explore',
+          library: '/api/library',
+        },
+      });
+    });
+  }
 
   app.use(notFoundHandler);
   app.use(errorHandler);
