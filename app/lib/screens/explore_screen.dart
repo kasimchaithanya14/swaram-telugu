@@ -193,7 +193,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                     song: song,
                     isFavorite: state.isFavorite(song.id),
                     onFavorite: () => state.toggleFavorite(song),
-                    onTap: () => state.playSong(song, queue: _songs),
+                    onTap: () => playOrEmbedSong(context, state, song, queue: _songs),
                     onMore: () => showSongOptionsSheet(context, song),
                   ),
                 ),

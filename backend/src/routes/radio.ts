@@ -60,9 +60,9 @@ router.post('/session', async (req, res) => {
   }
 
   // Prioritize FULL-LENGTH songs first in Radio queues (never trick listeners with 30s previews)
-  const modeRank = (mode: string) =>
-    mode === 'local_file' ? 4 : mode === 'full_stream' ? 3 : mode === 'preview_30s' ? 2 : 1;
-  combined.sort((a, b) => modeRank(b.playbackMode) - modeRank(a.playbackMode));
+  const modeRank = (mode: string, providerId: string) =>
+    mode === 'local_file' ? 5 : mode === 'full_stream' ? 4 : providerId === 'youtube_meta' ? 3 : mode === 'preview_30s' ? 2 : 1;
+  combined.sort((a, b) => modeRank(b.playbackMode, b.providerId) - modeRank(a.playbackMode, a.providerId));
 
   res.json({
     sessionId: `radio_${Date.now()}`,

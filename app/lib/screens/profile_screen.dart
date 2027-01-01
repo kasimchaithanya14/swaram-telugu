@@ -124,7 +124,7 @@ class ProfileScreen extends StatelessWidget {
                     song: song,
                     isFavorite: state.isFavorite(song.id),
                     onFavorite: () => state.toggleFavorite(song),
-                    onTap: () => state.playSong(song, queue: stats.topSongs),
+                    onTap: () => playOrEmbedSong(context, state, song, queue: stats.topSongs),
                     onMore: () => showSongOptionsSheet(context, song),
                   )),
             ],

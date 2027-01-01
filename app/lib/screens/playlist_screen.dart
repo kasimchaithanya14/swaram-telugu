@@ -175,7 +175,7 @@ class _PlaylistScreenState extends State<PlaylistScreen> {
                                     ),
                                   ],
                                 ),
-                                onTap: () => state.playSong(song, queue: _songs),
+                                onTap: () => playOrEmbedSong(context, state, song, queue: _songs),
                               );
                             },
                           ),

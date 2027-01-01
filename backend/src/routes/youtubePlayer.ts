@@ -52,7 +52,7 @@ router.get('/resolve', async (req, res) => {
     artworkUrl: top.artworkUrl,
     officialUrl: top.officialUrl,
     embedUrl: `https://www.youtube.com/embed/${top.externalId}?autoplay=1&rel=0&modestbranding=1`,
-    playerPageUrl: `${config.publicBaseUrl}/player/youtube?v=${encodeURIComponent(top.externalId || '')}&title=${encodeURIComponent(top.title)}&artist=${encodeURIComponent(top.singers[0] || '')}`,
+    playerPageUrl: `${config.publicBaseUrl}/api/youtube/embed?v=${encodeURIComponent(top.externalId || '')}&title=${encodeURIComponent(top.title)}&artist=${encodeURIComponent(top.singers[0] || '')}`,
   });
 });
 

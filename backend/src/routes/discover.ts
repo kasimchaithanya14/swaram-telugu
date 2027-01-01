@@ -124,7 +124,7 @@ router.get('/home', async (_req, res) => {
 
   const recentlyPlayed = recentlyPlayedRows.map(mapDbSongToProviderSong);
 
-  // Prioritize FULL-LENGTH songs (local uploads & full authorized streams) ahead of 30s previews!
+  // Prioritize FULL-LENGTH songs (local uploads, full authorized streams, official YouTube embeds) ahead of 30s previews!
   const recommendedRows = db
     .prepare(
       `SELECT s.*, mp.display_name AS provider_name
@@ -132,10 +132,11 @@ router.get('/home', async (_req, res) => {
        LEFT JOIN music_providers mp ON mp.id = s.provider_id
        WHERE s.is_available = 1
        ORDER BY
-         CASE s.playback_mode
-           WHEN 'local_file' THEN 4
-           WHEN 'full_stream' THEN 3
-           WHEN 'preview_30s' THEN 2
+         CASE
+           WHEN s.playback_mode = 'local_file' THEN 5
+           WHEN s.playback_mode = 'full_stream' THEN 4
+           WHEN s.provider_id = 'youtube_meta' THEN 3
+           WHEN s.playback_mode = 'preview_30s' THEN 2
            ELSE 1
          END DESC,
          s.play_count DESC, s.release_year DESC, s.created_at DESC
@@ -153,10 +154,11 @@ router.get('/home', async (_req, res) => {
          LEFT JOIN music_providers mp ON mp.id = s.provider_id
          WHERE sc.category_id = ? AND s.is_available = 1
          ORDER BY
-           CASE s.playback_mode
-             WHEN 'local_file' THEN 4
-             WHEN 'full_stream' THEN 3
-             WHEN 'preview_30s' THEN 2
+           CASE
+             WHEN s.playback_mode = 'local_file' THEN 5
+             WHEN s.playback_mode = 'full_stream' THEN 4
+             WHEN s.provider_id = 'youtube_meta' THEN 3
+             WHEN s.playback_mode = 'preview_30s' THEN 2
              ELSE 1
            END DESC,
            sc.sort_order ASC, s.play_count DESC
@@ -194,7 +196,18 @@ router.get('/home', async (_req, res) => {
 });
 
 /**
- * Fetches REAL Telugu music from authorized online APIs (iTunes & Internet Archive)
+ * Removes all 30-second iTunes preview tracks and disables `itunes` preview provider
+ * so every single track in SWARAA is a full-length song (YouTube official embed or local file).
+ */
+router.post('/disable-previews', (_req, res) => {
+  const db = getDb();
+  const info = db.prepare(`DELETE FROM songs WHERE playback_mode = 'preview_30s'`).run();
+  db.prepare(`UPDATE music_providers SET is_enabled = 0, updated_at = ? WHERE id = 'itunes'`).run(nowIso());
+  res.json({ ok: true, removedPreviews: Number(info.changes || 0), itunesDisabled: true });
+});
+
+/**
+ * Fetches REAL Telugu music from authorized online APIs
  * and caches them into the local SQLite database for Discover carousels.
  */
 router.post('/refresh-online', async (req, res) => {
@@ -219,7 +232,7 @@ router.post('/refresh-online', async (req, res) => {
     let preview = 0;
     for (const s of songs) {
       upsertSongToDb(s, cat.id);
-      if (s.playbackMode === 'full_stream' || s.playbackMode === 'local_file') {
+      if (s.playbackMode === 'full_stream' || s.playbackMode === 'local_file' || s.providerId === 'youtube_meta') {
         fullLength++;
       } else if (s.playbackMode === 'preview_30s') {
         preview++;

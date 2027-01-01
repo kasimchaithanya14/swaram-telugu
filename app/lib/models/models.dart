@@ -177,6 +177,7 @@ class Song {
 
   String get playbackBadge {
     if (localFilePath != null && localFilePath!.isNotEmpty) return 'Offline';
+    if (providerId == 'youtube_meta') return 'Full Song';
     switch (playbackMode) {
       case PlaybackMode.localFile:
         return 'Library';

@@ -90,7 +90,8 @@ class PlaybackBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Color color;
-    if (song.localFilePath != null && song.localFilePath!.isNotEmpty) {
+    if ((song.localFilePath != null && song.localFilePath!.isNotEmpty) ||
+        song.providerId == 'youtube_meta') {
       color = RaagaColors.success;
     } else {
       switch (song.playbackMode) {
@@ -192,7 +193,9 @@ class RaagaSongCard extends StatelessWidget {
                       ],
                     ),
                     child: Icon(
-                      song.canPlayInApp ? Icons.play_arrow_rounded : Icons.open_in_new_rounded,
+                      (song.canPlayInApp || song.providerId == 'youtube_meta')
+                          ? Icons.play_arrow_rounded
+                          : Icons.open_in_new_rounded,
                       color: Colors.white,
                       size: 20,
                     ),

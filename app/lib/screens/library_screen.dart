@@ -137,7 +137,7 @@ class LibraryScreen extends StatelessWidget {
                     song: song,
                     isFavorite: true,
                     onFavorite: () => state.toggleFavorite(song),
-                    onTap: () => state.playSong(song, queue: state.favorites),
+                    onTap: () => playOrEmbedSong(context, state, song, queue: state.favorites),
                     onMore: () => showSongOptionsSheet(context, song),
                   )),
             ],

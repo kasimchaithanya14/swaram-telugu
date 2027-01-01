@@ -11,6 +11,27 @@ import '../state/app_state.dart';
 import '../theme/raaga_theme.dart';
 import 'raaga_widgets.dart';
 
+/// Unified playback router guaranteeing FULL-LENGTH playback everywhere in SWARAA.
+/// - Local uploads & full authorized streams -> native background audio player (`just_audio`).
+/// - YouTube embeds & legacy 30s preview tracks -> official full-length YouTube Embedded Player.
+Future<void> playOrEmbedSong(
+  BuildContext context,
+  AppState state,
+  Song song, {
+  List<Song>? queue,
+}) async {
+  if (song.isFullLength) {
+    await state.playSong(song, queue: queue);
+    return;
+  }
+  await state.audio.pause();
+  if (!context.mounted) return;
+  await Navigator.push(
+    context,
+    MaterialPageRoute(builder: (_) => YouTubeEmbedScreen(song: song)),
+  );
+}
+
 /// Shows rich contextual actions for any track (Play, Queue, Favorite, Add to Playlist,
 /// Download if authorized, Start Radio, Lyrics, Artist/Album, Open Official Provider, Share).
 Future<void> showSongOptionsSheet(BuildContext context, Song song) async {

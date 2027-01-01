@@ -183,7 +183,7 @@ class _RadioScreenState extends State<RadioScreen> {
                     song: song,
                     isFavorite: state.isFavorite(song.id),
                     onFavorite: () => state.toggleFavorite(song),
-                    onTap: () => state.playSong(song, queue: _queue),
+                    onTap: () => playOrEmbedSong(context, state, song, queue: _queue),
                     onMore: () => showSongOptionsSheet(context, song),
                     trailingExtra: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
