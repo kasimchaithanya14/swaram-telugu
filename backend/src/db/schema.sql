@@ -109,6 +109,7 @@ CREATE TABLE IF NOT EXISTS songs (
   stream_url TEXT,
   download_url TEXT,
   official_url TEXT,
+  quality_urls_json TEXT NOT NULL DEFAULT '{}',
   is_downloadable INTEGER NOT NULL DEFAULT 0,
   license_info TEXT,
   mime_type TEXT,

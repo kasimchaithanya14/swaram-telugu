@@ -44,8 +44,9 @@ export const DEFAULT_SETTINGS: Record<string, unknown> = {
   appName: config.appName,
   themeMode: 'dark',
   language: 'en',
-  audioQuality: 'high',
-  downloadQuality: 'high',
+  audioQuality: 'very_high',
+  downloadQuality: 'very_high',
+  fullSongsOnly: false,
   gaplessPlayback: true,
   crossfadeSeconds: 0,
   autoResumePlayback: true,
@@ -138,15 +139,15 @@ export function seedDatabase(): string {
   for (const [k, v] of Object.entries(DEFAULT_SETTINGS)) {
     setStmt.run(owner.id, k, JSON.stringify(v), now);
   }
-  db.prepare(`UPDATE app_settings SET value_json = ?, updated_at = ? WHERE user_id = ? AND key = 'appName' AND value_json = '"RAAGA"'`)
+  db.prepare(`UPDATE app_settings SET value_json = ?, updated_at = ? WHERE user_id = ? AND key = 'appName'`)
     .run(JSON.stringify(config.appName), now, owner.id);
   db.prepare(`UPDATE app_settings SET value_json = '"en"', updated_at = ? WHERE user_id = ? AND key = 'language'`)
     .run(now, owner.id);
   db.prepare(`UPDATE app_settings SET value_json = 'false', updated_at = ? WHERE user_id = ? AND key = 'showTeluguTransliteration'`)
     .run(now, owner.id);
-  db.prepare(`UPDATE playlists SET description = 'Tracks you loved in SWARAM', updated_at = ? WHERE user_id = ? AND auto_key = 'favorites'`)
+  db.prepare(`UPDATE playlists SET description = 'Tracks you loved in SWARAA', updated_at = ? WHERE user_id = ? AND auto_key = 'favorites'`)
     .run(now, owner.id);
-  db.prepare(`UPDATE users SET display_name = ?, preferred_lang = 'en', updated_at = ? WHERE id = ? AND display_name = 'RAAGA Listener'`)
+  db.prepare(`UPDATE users SET display_name = ?, preferred_lang = 'en', updated_at = ? WHERE id = ?`)
     .run(config.ownerDisplayName, now, owner.id);
 
   return owner.id;

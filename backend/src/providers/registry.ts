@@ -117,6 +117,21 @@ export class ProviderRegistry {
     }
 
     const deduped = deduplicateSongs(allTracks);
+    // Always prioritize full-length authorized streams & local uploads ahead of 30s previews!
+    const modeRank = (mode: string) => {
+      switch (mode) {
+        case 'local_file':
+          return 4;
+        case 'full_stream':
+          return 3;
+        case 'preview_30s':
+          return 2;
+        default:
+          return 1;
+      }
+    };
+    deduped.sort((a, b) => modeRank(b.playbackMode) - modeRank(a.playbackMode));
+
     return {
       songs: deduped,
       expandedQuery: expanded,

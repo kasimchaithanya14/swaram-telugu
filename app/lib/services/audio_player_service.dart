@@ -20,11 +20,13 @@ class RaagaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
   final AudioPlayer _player = AudioPlayer();
   final LocalDbService localDb;
   final void Function(Song song, Duration played, bool completed)? onTrackPlayed;
+  final Future<Song?> Function(String songId)? onRefreshStreamUrl;
 
   final List<Song> _queue = [];
   int _currentIndex = -1;
   bool _shuffle = false;
   RaagaRepeatMode _repeatMode = RaagaRepeatMode.off;
+  String _preferredQuality = 'very_high';
   Timer? _checkpointTimer;
 
   final ValueNotifier<Song?> currentSong = ValueNotifier(null);
@@ -36,10 +38,20 @@ class RaagaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
   final ValueNotifier<bool> shuffleNotifier = ValueNotifier(false);
   final ValueNotifier<RaagaRepeatMode> repeatNotifier = ValueNotifier(RaagaRepeatMode.off);
   final ValueNotifier<double> volumeNotifier = ValueNotifier(1.0);
+  final ValueNotifier<String?> activeQualityLabel = ValueNotifier(null);
   final ValueNotifier<String?> errorNotifier = ValueNotifier(null);
 
-  RaagaAudioHandler({required this.localDb, this.onTrackPlayed}) {
+  String get preferredQuality => _preferredQuality;
+
+  RaagaAudioHandler({required this.localDb, this.onTrackPlayed, this.onRefreshStreamUrl}) {
     _initSessionAndListeners();
+  }
+
+  Future<void> setPreferredQuality(String quality, {bool reloadCurrent = false}) async {
+    _preferredQuality = quality;
+    if (reloadCurrent && currentSong.value != null && isPlayingNotifier.value) {
+      await _loadAndPlayCurrent(startAt: positionNotifier.value);
+    }
   }
 
   Future<void> _initSessionAndListeners() async {
@@ -176,36 +188,65 @@ class RaagaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
 
   Future<void> _loadAndPlayCurrent({Duration startAt = Duration.zero}) async {
     if (_currentIndex < 0 || _currentIndex >= _queue.length) return;
-    final song = _queue[_currentIndex];
+    var song = _queue[_currentIndex];
     currentSong.value = song;
     errorNotifier.value = null;
+
+    // Seed duration from provider metadata immediately until player resolves exact stream length
+    durationNotifier.value =
+        song.durationMs > 0 ? Duration(milliseconds: song.durationMs) : Duration.zero;
 
     mediaItem.add(MediaItem(
       id: song.id,
       title: song.title,
       artist: song.singersDisplay,
-      album: song.movieName ?? song.albumName ?? 'SWARAM',
+      album: song.movieName ?? song.albumName ?? 'SWARAA',
       duration: song.durationMs > 0 ? Duration(milliseconds: song.durationMs) : null,
       artUri: song.artworkUrl != null && song.artworkUrl!.isNotEmpty
           ? Uri.tryParse(song.artworkUrl!)
           : null,
     ));
 
-    try {
-      if (song.localFilePath != null && song.localFilePath!.isNotEmpty && !kIsWeb) {
-        await _player.setFilePath(song.localFilePath!, initialPosition: startAt);
-      } else if (song.streamUrl != null && song.streamUrl!.isNotEmpty) {
-        await _player.setUrl(song.streamUrl!, initialPosition: startAt);
-      } else {
-        errorNotifier.value = 'No playable stream URL available for this track.';
+    // Retry recoverable stream errors (and attempt stream URL refresh for expired URLs)
+    const maxAttempts = 3;
+    for (var attempt = 1; attempt <= maxAttempts; attempt++) {
+      try {
+        if (song.localFilePath != null && song.localFilePath!.isNotEmpty && !kIsWeb) {
+          activeQualityLabel.value = 'Offline Original File';
+          await _player.setFilePath(song.localFilePath!, initialPosition: startAt);
+        } else {
+          final resolved = song.resolveStreamForQuality(_preferredQuality);
+          if (resolved == null || resolved.url.isEmpty) {
+            errorNotifier.value = 'No playable stream URL available for this track.';
+            return;
+          }
+          activeQualityLabel.value = resolved.label;
+          await _player.setUrl(resolved.url, initialPosition: startAt);
+        }
+        await _player.play();
+        await localDb.savePlaybackCheckpoint(song, startAt);
+        onTrackPlayed?.call(song, Duration.zero, false);
         return;
+      } catch (e) {
+        debugPrint('Playback attempt $attempt/$maxAttempts failed for ${song.title}: $e');
+        if (attempt < maxAttempts) {
+          // Attempt fresh authorized URL lookup on retry 2
+          if (attempt == 1 && onRefreshStreamUrl != null) {
+            try {
+              final refreshed = await onRefreshStreamUrl!(song.id);
+              if (refreshed != null && refreshed.streamUrl != null) {
+                song = refreshed;
+                _queue[_currentIndex] = refreshed;
+                currentSong.value = refreshed;
+              }
+            } catch (_) {}
+          }
+          await Future<void>.delayed(Duration(milliseconds: 500 * attempt));
+        } else {
+          errorNotifier.value =
+              'Unable to play audio stream after $maxAttempts attempts. Check connection or try an offline track.';
+        }
       }
-      await _player.play();
-      await localDb.savePlaybackCheckpoint(song, startAt);
-      onTrackPlayed?.call(song, Duration.zero, false);
-    } catch (e) {
-      errorNotifier.value = 'Playback error: Unable to load audio stream. Try again or play offline tracks.';
-      debugPrint('Playback error for ${song.title}: $e');
     }
   }
 

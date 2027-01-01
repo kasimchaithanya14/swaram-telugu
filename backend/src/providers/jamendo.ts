@@ -47,6 +47,7 @@ export class JamendoProvider implements MusicProviderAdapter {
     url.searchParams.set('format', 'json');
     url.searchParams.set('limit', String(limit));
     url.searchParams.set('search', query);
+    url.searchParams.set('audioformat', 'mp32'); // Best MP3 VBR (~192-320 kbps)
     url.searchParams.set('include', 'licenses');
 
     try {
@@ -56,6 +57,28 @@ export class JamendoProvider implements MusicProviderAdapter {
       return (data.results || []).map((t) => {
         const downloadable = Boolean(t.audiodownload_allowed && t.audiodownload);
         const year = t.releasedate ? Number(t.releasedate.slice(0, 4)) : null;
+        const qualityStreams = t.audio
+          ? {
+              standard: {
+                url: t.audio.replace('mp32', 'mp31'),
+                format: 'mp3',
+                bitrateKbps: 96,
+                label: 'MP3 • 96 kbps',
+              },
+              high: {
+                url: t.audio,
+                format: 'mp3',
+                bitrateKbps: 192,
+                label: 'MP3 VBR High',
+              },
+              very_high: {
+                url: t.audio,
+                format: 'mp3',
+                bitrateKbps: 192,
+                label: 'MP3 VBR Best Available',
+              },
+            }
+          : undefined;
         return {
           id: `jamendo_${t.id}`,
           dedupKey: buildDedupKey({
@@ -82,10 +105,12 @@ export class JamendoProvider implements MusicProviderAdapter {
           playbackMode: t.audio ? 'full_stream' : 'external_only',
           streamUrl: t.audio || null,
           downloadUrl: downloadable ? t.audiodownload || null : null,
+          qualityStreams,
           officialUrl: t.shareurl || null,
           isDownloadable: downloadable,
-          licenseInfo: t.license_ccurl || 'Creative Commons (Jamendo)',
+          licenseInfo: t.license_ccurl || 'Creative Commons full-length track (Jamendo)',
           mimeType: 'audio/mpeg',
+          bitrateKbps: 192,
           isAvailable: true,
         };
       });

@@ -212,15 +212,29 @@ describe('RAAGA API Server End-to-End', () => {
     assert.equal(stats.totalPlays, 1);
     assert.equal(stats.favoritesCount, 1);
     assert.equal(stats.customPlaylistsCount, 1);
+
+    // fullOnly=true returns full-length tracks and excludes previews/external_only
+    const fullOnlyRes = await (
+      await fetch(`${baseUrl}/api/search?q=Butta+Bomma&online=false&fullOnly=true`)
+    ).json() as { fullOnly: boolean; results: Array<{ playbackMode: string }> };
+    assert.equal(fullOnlyRes.fullOnly, true);
+    assert.ok(fullOnlyRes.results.length >= 1);
+    assert.ok(fullOnlyRes.results.every((s) => s.playbackMode === 'full_stream' || s.playbackMode === 'local_file'));
   });
 
-  it('Updates and backs up settings', async () => {
+  it('Updates and backs up settings including very_high quality', async () => {
     const putRes = await fetch(`${baseUrl}/api/settings`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ settings: { audioQuality: 'lossless', themeMode: 'dark' } }),
+      body: JSON.stringify({ settings: { audioQuality: 'very_high', downloadQuality: 'lossless', themeMode: 'dark' } }),
     });
     assert.equal(putRes.status, 200);
+    const getSettings = (await (await fetch(`${baseUrl}/api/settings`)).json()) as {
+      settings: { appName: string; audioQuality: string; downloadQuality: string };
+    };
+    assert.equal(getSettings.settings.appName, 'SWARAA');
+    assert.equal(getSettings.settings.audioQuality, 'very_high');
+    assert.equal(getSettings.settings.downloadQuality, 'lossless');
     const backup = (await (await fetch(`${baseUrl}/api/settings/backup`)).json()) as { version: number };
     assert.equal(backup.version, 1);
   });

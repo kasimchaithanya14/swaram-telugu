@@ -67,7 +67,12 @@ class AppState extends ChangeNotifier {
     final savedTheme = prefs.getString('raaga_theme_mode');
     if (savedTheme == 'light') themeMode = ThemeMode.light;
     final savedName = prefs.getString('raaga_app_name');
-    if (savedName != null && savedName.isNotEmpty) appName = savedName;
+    if (savedName != null && savedName.isNotEmpty && savedName != 'RAAGA' && savedName != 'SWARAM') {
+      appName = savedName;
+    } else {
+      appName = AppConfig.defaultAppName;
+      await prefs.setString('raaga_app_name', appName);
+    }
 
     _connSub = Connectivity().onConnectivityChanged.listen((results) {
       final nowOffline = results.every((r) => r == ConnectivityResult.none);
@@ -173,6 +178,9 @@ class AppState extends ChangeNotifier {
         appName = settings['appName'] as String;
       }
       if (settings['language'] is String) language = settings['language'] as String;
+      if (settings['audioQuality'] is String) {
+        await audio.setPreferredQuality(settings['audioQuality'] as String);
+      }
       if (settings['themeMode'] == 'light') themeMode = ThemeMode.light;
       if (settings['themeMode'] == 'dark') themeMode = ThemeMode.dark;
       notifyListeners();
@@ -197,6 +205,9 @@ class AppState extends ChangeNotifier {
       await prefs.setString('raaga_app_name', appName);
     }
     if (key == 'language' && value is String) language = value;
+    if (key == 'audioQuality' && value is String) {
+      await audio.setPreferredQuality(value, reloadCurrent: true);
+    }
     notifyListeners();
     try {
       await api.saveSettings({key: value});

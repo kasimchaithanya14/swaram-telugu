@@ -59,11 +59,17 @@ router.post('/session', async (req, res) => {
     }
   }
 
+  // Prioritize FULL-LENGTH songs first in Radio queues (never trick listeners with 30s previews)
+  const modeRank = (mode: string) =>
+    mode === 'local_file' ? 4 : mode === 'full_stream' ? 3 : mode === 'preview_30s' ? 2 : 1;
+  combined.sort((a, b) => modeRank(b.playbackMode) - modeRank(a.playbackMode));
+
   res.json({
     sessionId: `radio_${Date.now()}`,
     seedType,
     seedValue,
-    note: 'Each track indicates whether it was queued from local library metadata or authorized online provider search.',
+    fullSongsCount: combined.filter((s) => s.playbackMode === 'local_file' || s.playbackMode === 'full_stream').length,
+    note: 'Full-length authorized tracks are queued first. Each track indicates local metadata vs provider catalog.',
     queue: combined.slice(0, limit),
   });
 });

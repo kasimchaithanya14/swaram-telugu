@@ -99,7 +99,10 @@ Future<void> showSongOptionsSheet(BuildContext context, Song song) async {
               subtitle: const Text('Authorized by source license'),
               onTap: () async {
                 Navigator.pop(ctx);
-                final err = await state.downloads.downloadSong(song);
+                final err = await state.downloads.downloadSong(
+                  song,
+                  preferredQuality: state.audio.preferredQuality,
+                );
                 messenger.showSnackBar(
                   SnackBar(content: Text(err ?? 'Downloaded "${song.title}" for offline playback')),
                 );

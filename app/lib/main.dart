@@ -32,10 +32,11 @@ Future<void> main() async {
         onTrackPlayed: (song, played, completed) {
           api.recordPlay(song.id, durationPlayedMs: played.inMilliseconds, completed: completed);
         },
+        onRefreshStreamUrl: (songId) => api.getSong(songId),
       ),
       config: const AudioServiceConfig(
-        androidNotificationChannelId: 'com.raaga.music.playback',
-        androidNotificationChannelName: 'SWARAM Playback',
+        androidNotificationChannelId: 'com.swaraa.music.playback',
+        androidNotificationChannelName: 'SWARAA Playback',
         androidNotificationOngoing: true,
         androidStopForegroundOnPause: true,
       ),
@@ -46,6 +47,7 @@ Future<void> main() async {
       onTrackPlayed: (song, played, completed) {
         api.recordPlay(song.id, durationPlayedMs: played.inMilliseconds, completed: completed);
       },
+      onRefreshStreamUrl: (songId) => api.getSong(songId),
     );
   }
 

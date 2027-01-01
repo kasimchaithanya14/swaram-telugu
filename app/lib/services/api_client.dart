@@ -128,14 +128,18 @@ class ApiClient {
   }
 
   // Search
-  Future<Map<String, dynamic>> search(String q, {String field = 'all', bool online = true}) {
+  Future<Map<String, dynamic>> search(String q, {String field = 'all', bool online = true, bool fullOnly = false}) {
     final qs = Uri(queryParameters: {
       'q': q,
       'field': field,
       'online': online ? 'true' : 'false',
+      'fullOnly': fullOnly ? 'true' : 'false',
     }).query;
     return _get('/api/search?$qs');
   }
+
+  Future<Song> getSong(String songId) async =>
+      Song.fromJson(await _get('/api/songs/$songId'));
 
   Future<Map<String, dynamic>> getSearchSuggestions(String q) =>
       _get('/api/search/suggestions?q=${Uri.encodeQueryComponent(q)}');
@@ -231,4 +235,6 @@ class ApiClient {
   Future<void> adminToggleProvider(String id, bool enabled) async =>
       _patch('/api/admin/providers/$id', {'isEnabled': enabled});
   Future<Map<String, dynamic>> adminCheckAvailability() => _post('/api/admin/check-availability');
+  Future<Map<String, dynamic>> adminImportFolder(String folderPath) =>
+      _post('/api/admin/import-folder', {'folderPath': folderPath});
 }

@@ -27,6 +27,7 @@ router.get('/', async (req, res) => {
   const query = String(req.query.q || '').trim();
   const field = String(req.query.field || 'all') as SearchOptions['field'];
   const includeOnline = String(req.query.online || 'true') !== 'false';
+  const fullOnly = String(req.query.fullOnly || 'false') === 'true';
   const limit = Math.min(Math.max(Number(req.query.limit || 25), 1), 50);
 
   if (!query) {
@@ -40,24 +41,31 @@ router.get('/', async (req, res) => {
     includeOnline
   );
 
-  // Cache returned authorized tracks so they can be favorited, added to playlists, or opened offline as metadata
+  // Cache returned authorized tracks
   for (const song of songs) {
     upsertSongToDb(song);
   }
+
+  const filteredSongs = fullOnly
+    ? songs.filter((s) => s.playbackMode === 'local_file' || s.playbackMode === 'full_stream')
+    : songs;
 
   // Record search history
   const db = getDb();
   const userId = getOwnerUserId();
   db.prepare(
     `INSERT INTO search_history (id, user_id, query, result_count, searched_at) VALUES (?, ?, ?, ?, ?)`
-  ).run(crypto.randomUUID(), userId, query, songs.length, nowIso());
+  ).run(crypto.randomUUID(), userId, query, filteredSongs.length, nowIso());
 
   res.json({
     query,
     expandedQuery,
     providerBreakdown,
-    count: songs.length,
-    results: songs,
+    fullOnly,
+    fullSongsCount: songs.filter((s) => s.playbackMode === 'local_file' || s.playbackMode === 'full_stream').length,
+    previewOnlyCount: songs.filter((s) => s.playbackMode === 'preview_30s').length,
+    count: filteredSongs.length,
+    results: filteredSongs,
   });
 });
 

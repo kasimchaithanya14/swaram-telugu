@@ -16,8 +16,9 @@ class AdminScreen extends StatefulWidget {
 }
 
 class _AdminScreenState extends State<AdminScreen> {
-  final _userCtrl = TextEditingController(text: 'swaram_owner');
+  final _userCtrl = TextEditingController(text: 'swaraa_owner');
   final _passCtrl = TextEditingController();
+  final _folderCtrl = TextEditingController();
 
   final _titleCtrl = TextEditingController();
   final _titleTeCtrl = TextEditingController();
@@ -94,7 +95,7 @@ class _AdminScreenState extends State<AdminScreen> {
       if (mounted) {
         final messenger = ScaffoldMessenger.of(context);
         await context.read<AppState>().loadHome();
-        messenger.showSnackBar(const SnackBar(content: Text('Track added to SWARAM library')));
+        messenger.showSnackBar(const SnackBar(content: Text('Track added to SWARAA library')));
       }
     } catch (e) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Upload error: $e')));
@@ -234,6 +235,55 @@ class _AdminScreenState extends State<AdminScreen> {
                     onPressed: _busy ? null : _submitSong,
                     icon: const Icon(Icons.cloud_upload_rounded),
                     label: Text(_busy ? 'Saving...' : 'Save to Library'),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 14),
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Bulk Import Local Full-Length Folder', style: Theme.of(context).textTheme.titleMedium),
+                const SizedBox(height: 6),
+                Text(
+                  'Import your own MP3, FLAC, M4A, OGG, or WAV files from a folder on the server PC.',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: _folderCtrl,
+                  decoration: const InputDecoration(labelText: 'Server Folder Path (e.g. D:\\Music\\Telugu)'),
+                ),
+                const SizedBox(height: 10),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    onPressed: _busy
+                        ? null
+                        : () async {
+                            if (_folderCtrl.text.trim().isEmpty) return;
+                            setState(() => _busy = true);
+                            final messenger = ScaffoldMessenger.of(context);
+                            try {
+                              final res = await state.api.adminImportFolder(_folderCtrl.text.trim());
+                              await _loadSongs();
+                              await state.loadHome();
+                              messenger.showSnackBar(
+                                SnackBar(content: Text('Imported ${res['importedCount']} full-length tracks')),
+                              );
+                            } catch (e) {
+                              messenger.showSnackBar(SnackBar(content: Text('Import failed: $e')));
+                            } finally {
+                              if (mounted) setState(() => _busy = false);
+                            }
+                          },
+                    icon: const Icon(Icons.folder_copy_rounded),
+                    label: const Text('Import Full Songs'),
                   ),
                 ),
               ],

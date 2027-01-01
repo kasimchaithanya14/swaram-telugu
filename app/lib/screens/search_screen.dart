@@ -18,12 +18,15 @@ class SearchScreen extends StatefulWidget {
 class _SearchScreenState extends State<SearchScreen> {
   final TextEditingController _controller = TextEditingController();
   String _field = 'all';
+  bool _fullOnly = false;
   bool _searching = false;
   bool _hasSearched = false;
   List<Song> _results = [];
   List<String> _trending = [];
   List<String> _recent = [];
   Map<String, dynamic> _breakdown = {};
+  int _fullCount = 0;
+  int _previewCount = 0;
   String? _translitNote;
 
   final _fields = const [
@@ -67,7 +70,7 @@ class _SearchScreenState extends State<SearchScreen> {
     });
     try {
       final state = context.read<AppState>();
-      final data = await state.api.search(clean, field: _field, online: !state.isOffline);
+      final data = await state.api.search(clean, field: _field, online: !state.isOffline, fullOnly: _fullOnly);
       if (!mounted) return;
       final exp = data['expandedQuery'] as Map<String, dynamic>?;
       setState(() {
@@ -75,6 +78,8 @@ class _SearchScreenState extends State<SearchScreen> {
             .map((e) => Song.fromJson(e as Map<String, dynamic>))
             .toList();
         _breakdown = Map<String, dynamic>.from(data['providerBreakdown'] as Map? ?? {});
+        _fullCount = (data['fullSongsCount'] as num?)?.toInt() ?? 0;
+        _previewCount = (data['previewOnlyCount'] as num?)?.toInt() ?? 0;
         _translitNote = exp != null && exp['isTelugu'] == true
             ? 'Telugu matched as "${exp['latinQuery']}"'
             : null;
@@ -119,10 +124,21 @@ class _SearchScreenState extends State<SearchScreen> {
               child: ListView.separated(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 scrollDirection: Axis.horizontal,
-                itemCount: _fields.length,
+                itemCount: _fields.length + 1,
                 separatorBuilder: (_, __) => const SizedBox(width: 8),
                 itemBuilder: (_, i) {
-                  final (key, label) = _fields[i];
+                  if (i == 0) {
+                    return FilterChip(
+                      label: const Text('Full Songs Only', style: TextStyle(fontSize: 12)),
+                      selected: _fullOnly,
+                      selectedColor: RaagaColors.success.withValues(alpha: 0.35),
+                      onSelected: (v) {
+                        setState(() => _fullOnly = v);
+                        if (_controller.text.trim().isNotEmpty) _runSearch(_controller.text);
+                      },
+                    );
+                  }
+                  final (key, label) = _fields[i - 1];
                   return ChoiceChip(
                     label: Text(label, style: const TextStyle(fontSize: 12)),
                     selected: _field == key,
@@ -153,7 +169,7 @@ class _SearchScreenState extends State<SearchScreen> {
                   children: [
                     Expanded(
                       child: Text(
-                        'Sources: ${_breakdown.entries.map((e) => '${e.key} (${e.value})').join(' • ')}',
+                        'Full: $_fullCount • 30s Preview: $_previewCount • ${_breakdown.entries.map((e) => '${e.key} (${e.value})').join(' • ')}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.bodySmall,

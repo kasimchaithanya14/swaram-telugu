@@ -1,5 +1,15 @@
 export type PlaybackMode = 'full_stream' | 'preview_30s' | 'external_only' | 'local_file';
 
+export interface QualityStreamOption {
+  url: string;
+  format: string;       // e.g. 'mp3', 'flac', 'ogg', 'm4a', 'wav'
+  bitrateKbps?: number; // actual bitrate if reported by provider (never upscaled)
+  sizeBytes?: number;
+  label: string;        // e.g. 'FLAC Lossless', 'MP3 • 192 kbps'
+}
+
+export type AudioQualityTier = 'standard' | 'high' | 'very_high' | 'lossless';
+
 export interface ProviderSong {
   id: string;
   dedupKey: string;
@@ -26,6 +36,7 @@ export interface ProviderSong {
   streamUrl?: string | null;
   downloadUrl?: string | null;
   officialUrl?: string | null;
+  qualityStreams?: Partial<Record<AudioQualityTier, QualityStreamOption>>;
   isDownloadable: boolean;
   licenseInfo?: string | null;
   mimeType?: string | null;

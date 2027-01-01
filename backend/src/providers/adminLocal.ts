@@ -135,6 +135,7 @@ export function mapDbSongToProviderSong(row: Record<string, unknown>): ProviderS
     streamUrl: (row.stream_url as string) || null,
     downloadUrl: (row.download_url as string) || null,
     officialUrl: (row.official_url as string) || null,
+    qualityStreams: parseJson(row.quality_urls_json, {}),
     isDownloadable: Boolean(row.is_downloadable),
     licenseInfo: (row.license_info as string) || null,
     mimeType: (row.mime_type as string) || null,

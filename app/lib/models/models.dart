@@ -14,6 +14,38 @@ PlaybackMode parsePlaybackMode(String? raw) {
   }
 }
 
+class QualityStreamOption {
+  final String url;
+  final String format;
+  final int? bitrateKbps;
+  final int? sizeBytes;
+  final String label;
+
+  const QualityStreamOption({
+    required this.url,
+    required this.format,
+    this.bitrateKbps,
+    this.sizeBytes,
+    required this.label,
+  });
+
+  factory QualityStreamOption.fromJson(Map<String, dynamic> j) => QualityStreamOption(
+        url: j['url']?.toString() ?? '',
+        format: j['format']?.toString() ?? 'mp3',
+        bitrateKbps: (j['bitrateKbps'] as num?)?.toInt(),
+        sizeBytes: (j['sizeBytes'] as num?)?.toInt(),
+        label: j['label']?.toString() ?? 'Audio',
+      );
+
+  Map<String, dynamic> toJson() => {
+        'url': url,
+        'format': format,
+        'bitrateKbps': bitrateKbps,
+        'sizeBytes': sizeBytes,
+        'label': label,
+      };
+}
+
 class Song {
   final String id;
   final String dedupKey;
@@ -37,6 +69,9 @@ class Song {
   final String? streamUrl;
   final String? downloadUrl;
   final String? officialUrl;
+  final Map<String, QualityStreamOption> qualityStreams;
+  final int? bitrateKbps;
+  final int? fileSizeBytes;
   final bool isDownloadable;
   final String? licenseInfo;
   final String? lyricsText;
@@ -71,6 +106,9 @@ class Song {
     this.streamUrl,
     this.downloadUrl,
     this.officialUrl,
+    this.qualityStreams = const {},
+    this.bitrateKbps,
+    this.fileSizeBytes,
     this.isDownloadable = false,
     this.licenseInfo,
     this.lyricsText,
@@ -82,6 +120,50 @@ class Song {
     this.playCount = 0,
     this.recommendationSource,
   });
+
+  bool get isFullLength =>
+      (localFilePath != null && localFilePath!.isNotEmpty) ||
+      playbackMode == PlaybackMode.localFile ||
+      playbackMode == PlaybackMode.fullStream;
+
+  bool get isPreviewOnly => !isFullLength && playbackMode == PlaybackMode.preview30s;
+
+  /// Picks the actual best available original stream URL matching the user's preferred quality.
+  /// Never fakes or upscales audio quality.
+  ({String url, String label, String format})? resolveStreamForQuality(String preferredQuality) {
+    final fallbackOrder = switch (preferredQuality) {
+      'lossless' => ['lossless', 'very_high', 'high', 'standard'],
+      'very_high' => ['very_high', 'high', 'lossless', 'standard'],
+      'standard' => ['standard', 'high', 'very_high', 'lossless'],
+      _ => ['high', 'very_high', 'standard', 'lossless'],
+    };
+
+    for (final tier in fallbackOrder) {
+      final opt = qualityStreams[tier];
+      if (opt != null && opt.url.isNotEmpty) {
+        return (url: opt.url, label: opt.label, format: opt.format);
+      }
+    }
+    if (streamUrl != null && streamUrl!.isNotEmpty) {
+      final cleanPath = Uri.tryParse(streamUrl!)?.path.toLowerCase() ?? '';
+      final ext = cleanPath.endsWith('.flac')
+          ? 'flac'
+          : cleanPath.endsWith('.m4a')
+              ? 'm4a'
+              : cleanPath.endsWith('.ogg')
+                  ? 'ogg'
+                  : cleanPath.endsWith('.wav')
+                      ? 'wav'
+                      : 'mp3';
+      final label = isPreviewOnly
+          ? '30s Preview Clip'
+          : bitrateKbps != null
+              ? 'Original • ~$bitrateKbps kbps'
+              : 'Original Quality';
+      return (url: streamUrl!, label: label, format: ext);
+    }
+    return null;
+  }
 
   String get singersDisplay => singers.isEmpty ? 'Telugu Artist' : singers.join(', ');
   String get subtitleDisplay => [
@@ -130,7 +212,18 @@ class Song {
         streamUrl: j['streamUrl']?.toString(),
         downloadUrl: j['downloadUrl']?.toString(),
         officialUrl: j['officialUrl']?.toString(),
-        isDownloadable: j['isDownloadable'] == true,
+        qualityStreams: (j['qualityStreams'] as Map?)?.map(
+              (k, v) => MapEntry(
+                k.toString(),
+                QualityStreamOption.fromJson(Map<String, dynamic>.from(v as Map)),
+              ),
+            ) ??
+            const {},
+        bitrateKbps: (j['bitrateKbps'] as num?)?.toInt(),
+        fileSizeBytes: (j['fileSizeBytes'] as num?)?.toInt(),
+        isDownloadable: j['isDownloadable'] == true &&
+            parsePlaybackMode(j['playbackMode']?.toString()) != PlaybackMode.preview30s &&
+            parsePlaybackMode(j['playbackMode']?.toString()) != PlaybackMode.externalOnly,
         licenseInfo: j['licenseInfo']?.toString(),
         lyricsText: j['lyricsText']?.toString(),
         lyricsTelugu: j['lyricsTelugu']?.toString(),
@@ -165,6 +258,9 @@ class Song {
         'streamUrl': streamUrl,
         'downloadUrl': downloadUrl,
         'officialUrl': officialUrl,
+        'qualityStreams': qualityStreams.map((k, v) => MapEntry(k, v.toJson())),
+        'bitrateKbps': bitrateKbps,
+        'fileSizeBytes': fileSizeBytes,
         'isDownloadable': isDownloadable,
         'licenseInfo': licenseInfo,
         'lyricsText': lyricsText,
@@ -199,6 +295,9 @@ class Song {
         streamUrl: streamUrl,
         downloadUrl: downloadUrl,
         officialUrl: officialUrl,
+        qualityStreams: qualityStreams,
+        bitrateKbps: bitrateKbps,
+        fileSizeBytes: fileSizeBytes,
         isDownloadable: isDownloadable,
         licenseInfo: licenseInfo,
         lyricsText: lyricsText,

@@ -240,6 +240,81 @@ router.patch('/providers/:id', (req, res) => {
   res.json({ ok: true, id: req.params.id, isEnabled: Boolean(isEnabled) });
 });
 
+/**
+ * Bulk-imports legally owned local audio files (MP3/M4A/FLAC/OGG/WAV/AAC)
+ * from a specified server folder directly into SWARAA as full-length playable tracks.
+ */
+router.post('/import-folder', (req, res) => {
+  const folderPath = String(req.body?.folderPath || '').trim();
+  if (!folderPath || !fs.existsSync(folderPath) || !fs.statSync(folderPath).isDirectory()) {
+    res.status(400).json({ error: 'Provide a valid existing folder path on the server machine.' });
+    return;
+  }
+  const destDir = path.join(config.uploadDir, 'audio');
+  fs.mkdirSync(destDir, { recursive: true });
+  const allowedExt = new Set(['.mp3', '.m4a', '.flac', '.ogg', '.wav', '.aac']);
+  const entries = fs.readdirSync(folderPath);
+  const db = getDb();
+  const now = nowIso();
+  const imported: Array<{ id: string; title: string; format: string; sizeBytes: number }> = [];
+
+  for (const name of entries) {
+    const ext = path.extname(name).toLowerCase();
+    if (!allowedExt.has(ext)) continue;
+    const srcFile = path.join(folderPath, name);
+    const stat = fs.statSync(srcFile);
+    if (!stat.isFile() || stat.size === 0) continue;
+
+    const safeFile = `${Date.now()}_${crypto.randomUUID().slice(0, 8)}${ext}`;
+    fs.copyFileSync(srcFile, path.join(destDir, safeFile));
+
+    const cleanTitle = path.basename(name, ext).replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim();
+    const id = `local_${crypto.randomUUID().slice(0, 12)}`;
+    const streamUrl = `${config.publicBaseUrl}/uploads/audio/${safeFile}`;
+    const format = ext.slice(1);
+    const isLossless = format === 'flac' || format === 'wav';
+    const qualityStreams = {
+      [isLossless ? 'lossless' : 'high']: {
+        url: streamUrl,
+        format,
+        sizeBytes: stat.size,
+        label: isLossless ? `${format.toUpperCase()} Lossless` : `${format.toUpperCase()} Original`,
+      },
+    };
+    const dedupKey = buildDedupKey({
+      title: cleanTitle,
+      providerId: 'admin_local',
+      externalId: id,
+    });
+
+    db.prepare(
+      `INSERT OR IGNORE INTO songs (
+        id, dedup_key, title, title_phonetic, album_name, singers_json, duration_ms,
+        language, genre, artwork_url, provider_id, playback_mode, stream_url,
+        download_url, quality_urls_json, is_downloadable, license_info, mime_type,
+        file_size_bytes, is_available, created_at, updated_at
+      ) VALUES (?, ?, ?, ?, ?, '["Personal Library"]', 0, 'Telugu', 'Personal Collection', NULL, 'admin_local', 'local_file', ?, ?, ?, 1, 'Owner-imported personal full-length file', ?, ?, 1, ?, ?)`
+    ).run(
+      id,
+      dedupKey,
+      cleanTitle,
+      normalizePhonetic(cleanTitle),
+      path.basename(folderPath),
+      streamUrl,
+      streamUrl,
+      JSON.stringify(qualityStreams),
+      format === 'flac' ? 'audio/flac' : format === 'm4a' ? 'audio/mp4' : format === 'ogg' ? 'audio/ogg' : format === 'wav' ? 'audio/wav' : 'audio/mpeg',
+      stat.size,
+      now,
+      now
+    );
+
+    imported.push({ id, title: cleanTitle, format, sizeBytes: stat.size });
+  }
+
+  res.json({ importedCount: imported.length, imported });
+});
+
 router.post('/check-availability', async (_req, res) => {
   const db = getDb();
   const rows = db

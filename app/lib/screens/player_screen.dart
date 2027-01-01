@@ -85,6 +85,18 @@ class _PlayerScreenState extends State<PlayerScreen> {
                             ),
                             const SizedBox(height: 2),
                             PlaybackBadge(song: song),
+                            ValueListenableBuilder<String?>(
+                              valueListenable: state.audio.activeQualityLabel,
+                              builder: (_, qLabel, __) => qLabel == null
+                                  ? const SizedBox.shrink()
+                                  : Padding(
+                                      padding: const EdgeInsets.only(top: 2),
+                                      child: Text(
+                                        qLabel,
+                                        style: const TextStyle(fontSize: 9.5, color: Colors.white60, fontWeight: FontWeight.w600),
+                                      ),
+                                    ),
+                            ),
                           ],
                         ),
                         IconButton(
@@ -147,6 +159,43 @@ class _PlayerScreenState extends State<PlayerScreen> {
                       ],
                     ),
                     const SizedBox(height: 16),
+                    if (song.isPreviewOnly)
+                      Container(
+                        margin: const EdgeInsets.only(bottom: 10),
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                        decoration: BoxDecoration(
+                          color: RaagaColors.warning.withValues(alpha: 0.16),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: RaagaColors.warning.withValues(alpha: 0.5)),
+                        ),
+                        child: const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.info_outline_rounded, size: 15, color: RaagaColors.warning),
+                            SizedBox(width: 6),
+                            Flexible(
+                              child: Text(
+                                'Provider only supplies a 30s licensed preview. Tap Official below for full playback.',
+                                style: TextStyle(fontSize: 11, color: Colors.white),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ValueListenableBuilder<String?>(
+                      valueListenable: state.audio.errorNotifier,
+                      builder: (_, err, __) => err == null
+                          ? const SizedBox.shrink()
+                          : Container(
+                              margin: const EdgeInsets.only(bottom: 8),
+                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                              decoration: BoxDecoration(
+                                color: RaagaColors.danger.withValues(alpha: 0.18),
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Text(err, style: const TextStyle(fontSize: 11, color: Colors.white)),
+                            ),
+                    ),
                     // Animated waveform + Seek slider
                     ValueListenableBuilder<Duration>(
                       valueListenable: state.audio.positionNotifier,
@@ -275,10 +324,13 @@ class _PlayerScreenState extends State<PlayerScreen> {
                           TextButton.icon(
                             style: TextButton.styleFrom(foregroundColor: RaagaColors.success),
                             onPressed: () async {
-                              final err = await state.downloads.downloadSong(song);
+                              final err = await state.downloads.downloadSong(
+                                song,
+                                preferredQuality: state.audio.preferredQuality,
+                              );
                               if (!context.mounted) return;
                               ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(content: Text(err ?? 'Saved for offline playback')),
+                                SnackBar(content: Text(err ?? 'Saved full track for offline playback')),
                               );
                             },
                             icon: const Icon(Icons.download_rounded, size: 18),

@@ -31,6 +31,11 @@ export function initDatabase(customPath?: string): DatabaseSync {
   }
   const schemaSql = fs.readFileSync(schemaPath, 'utf-8');
   db.exec(schemaSql);
+  // Safe additive migration for existing SQLite databases
+  const cols = db.prepare(`PRAGMA table_info(songs)`).all() as Array<{ name: string }>;
+  if (!cols.some((c) => c.name === 'quality_urls_json')) {
+    db.exec(`ALTER TABLE songs ADD COLUMN quality_urls_json TEXT NOT NULL DEFAULT '{}'`);
+  }
   dbInstance = db;
   return db;
 }

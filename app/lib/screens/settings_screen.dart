@@ -114,13 +114,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 children: [
                   ListTile(
                     title: const Text('Streaming Audio Quality'),
+                    subtitle: const Text('Uses best original bitrate available from provider'),
                     trailing: DropdownButton<String>(
-                      value: (s['audioQuality']?.toString() ?? 'high'),
+                      value: const {'standard', 'high', 'very_high', 'lossless'}.contains(s['audioQuality']?.toString())
+                          ? s['audioQuality'].toString()
+                          : 'very_high',
                       underline: const SizedBox.shrink(),
                       items: const [
-                        DropdownMenuItem(value: 'standard', child: Text('Standard')),
-                        DropdownMenuItem(value: 'high', child: Text('High')),
-                        DropdownMenuItem(value: 'lossless', child: Text('Original / Lossless')),
+                        DropdownMenuItem(value: 'standard', child: Text('Standard (~128 kbps)')),
+                        DropdownMenuItem(value: 'high', child: Text('High (~256 kbps)')),
+                        DropdownMenuItem(value: 'very_high', child: Text('Very High (up to 320 kbps)')),
+                        DropdownMenuItem(value: 'lossless', child: Text('Lossless (FLAC / WAV)')),
                       ],
                       onChanged: (v) {
                         if (v != null) state.updateSetting('audioQuality', v);
@@ -131,11 +135,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ListTile(
                     title: const Text('Download Quality'),
                     trailing: DropdownButton<String>(
-                      value: (s['downloadQuality']?.toString() ?? 'high'),
+                      value: const {'standard', 'high', 'very_high', 'lossless'}.contains(s['downloadQuality']?.toString())
+                          ? s['downloadQuality'].toString()
+                          : 'very_high',
                       underline: const SizedBox.shrink(),
                       items: const [
-                        DropdownMenuItem(value: 'standard', child: Text('Standard')),
-                        DropdownMenuItem(value: 'high', child: Text('High')),
+                        DropdownMenuItem(value: 'standard', child: Text('Standard (~128 kbps)')),
+                        DropdownMenuItem(value: 'high', child: Text('High (~256 kbps)')),
+                        DropdownMenuItem(value: 'very_high', child: Text('Very High (up to 320 kbps)')),
+                        DropdownMenuItem(value: 'lossless', child: Text('Lossless (FLAC / WAV)')),
                       ],
                       onChanged: (v) {
                         if (v != null) state.updateSetting('downloadQuality', v);

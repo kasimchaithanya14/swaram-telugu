@@ -93,7 +93,7 @@ router.get('/:id/lyrics', async (req, res) => {
     source: null,
     isSynchronized: false,
     notice:
-      'Authorized lyrics are not available for this track. SWARAM never scrapes copyrighted lyrics. You can add licensed/personal lyrics via Admin or enable opt-in LRCLIB in backend/.env.',
+      'Authorized lyrics are not available for this track. SWARAA never scrapes copyrighted lyrics. You can add licensed/personal lyrics via Admin or enable opt-in LRCLIB in backend/.env.',
   });
 });
 

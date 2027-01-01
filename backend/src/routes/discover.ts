@@ -15,15 +15,20 @@ export function upsertSongToDb(song: ProviderSong, categoryId?: string): void {
       id, dedup_key, title, title_telugu, title_phonetic, movie_name, movie_name_telugu,
       album_name, singers_json, music_director, lyricist, actors_json, duration_ms,
       release_year, language, genre, moods_json, artwork_url, provider_id, external_id,
-      playback_mode, stream_url, download_url, official_url, is_downloadable, license_info,
+      playback_mode, stream_url, download_url, official_url, quality_urls_json, is_downloadable, license_info,
       mime_type, bitrate_kbps, file_size_bytes, lyrics_text, lyrics_telugu, lyrics_translit,
       lyrics_synced_lrc, lyrics_source, is_available, created_at, updated_at
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)
     ON CONFLICT(dedup_key) DO UPDATE SET
       stream_url = CASE
         WHEN excluded.playback_mode IN ('local_file','full_stream') THEN excluded.stream_url
         ELSE COALESCE(songs.stream_url, excluded.stream_url)
       END,
+      quality_urls_json = CASE
+        WHEN excluded.quality_urls_json IS NOT NULL AND excluded.quality_urls_json != '{}' THEN excluded.quality_urls_json
+        ELSE songs.quality_urls_json
+      END,
+      bitrate_kbps = COALESCE(excluded.bitrate_kbps, songs.bitrate_kbps),
       artwork_url = COALESCE(excluded.artwork_url, songs.artwork_url),
       official_url = COALESCE(excluded.official_url, songs.official_url),
       updated_at = excluded.updated_at`
@@ -52,6 +57,7 @@ export function upsertSongToDb(song: ProviderSong, categoryId?: string): void {
     song.streamUrl || null,
     song.downloadUrl || null,
     song.officialUrl || null,
+    JSON.stringify(song.qualityStreams || {}),
     song.isDownloadable ? 1 : 0,
     song.licenseInfo || null,
     song.mimeType || null,
@@ -118,14 +124,22 @@ router.get('/home', async (_req, res) => {
 
   const recentlyPlayed = recentlyPlayedRows.map(mapDbSongToProviderSong);
 
+  // Prioritize FULL-LENGTH songs (local uploads & full authorized streams) ahead of 30s previews!
   const recommendedRows = db
     .prepare(
       `SELECT s.*, mp.display_name AS provider_name
        FROM songs s
        LEFT JOIN music_providers mp ON mp.id = s.provider_id
        WHERE s.is_available = 1
-       ORDER BY s.play_count DESC, s.release_year DESC, s.created_at DESC
-       LIMIT 15`
+       ORDER BY
+         CASE s.playback_mode
+           WHEN 'local_file' THEN 4
+           WHEN 'full_stream' THEN 3
+           WHEN 'preview_30s' THEN 2
+           ELSE 1
+         END DESC,
+         s.play_count DESC, s.release_year DESC, s.created_at DESC
+       LIMIT 20`
     )
     .all() as Array<Record<string, unknown>>;
 
@@ -138,7 +152,14 @@ router.get('/home', async (_req, res) => {
          JOIN songs s ON s.id = sc.song_id
          LEFT JOIN music_providers mp ON mp.id = s.provider_id
          WHERE sc.category_id = ? AND s.is_available = 1
-         ORDER BY sc.sort_order ASC, s.play_count DESC
+         ORDER BY
+           CASE s.playback_mode
+             WHEN 'local_file' THEN 4
+             WHEN 'full_stream' THEN 3
+             WHEN 'preview_30s' THEN 2
+             ELSE 1
+           END DESC,
+           sc.sort_order ASC, s.play_count DESC
          LIMIT 16`
       )
       .all(catId) as Array<Record<string, unknown>>;

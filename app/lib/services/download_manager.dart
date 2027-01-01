@@ -45,9 +45,14 @@ class DownloadManager extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<String?> downloadSong(Song song) async {
-    if (!song.isDownloadable || song.downloadUrl == null || song.downloadUrl!.isEmpty) {
-      return 'Downloads are not permitted for this provider.';
+  Future<String?> downloadSong(Song song, {String preferredQuality = 'very_high'}) async {
+    if (!song.isFullLength || !song.isDownloadable) {
+      return 'Only authorized FULL-LENGTH tracks can be downloaded. Preview clips are never downloaded.';
+    }
+    final resolved = song.resolveStreamForQuality(preferredQuality);
+    final downloadUrl = song.downloadUrl?.isNotEmpty == true ? song.downloadUrl! : resolved?.url;
+    if (downloadUrl == null || downloadUrl.isEmpty) {
+      return 'No authorized download URL is available for this track.';
     }
     if (kIsWeb) {
       return 'Offline file downloads are supported on Android/iOS builds.';
@@ -65,14 +70,15 @@ class DownloadManager extends ChangeNotifier {
 
     try {
       final baseDir = await getApplicationDocumentsDirectory();
-      final dlDir = Directory(p.join(baseDir.path, 'raaga_downloads'));
+      final dlDir = Directory(p.join(baseDir.path, 'swaraa_downloads'));
       await dlDir.create(recursive: true);
       final safeId = song.id.replaceAll(RegExp(r'[^a-zA-Z0-9_-]'), '_');
-      final filePath = p.join(dlDir.path, '$safeId.mp3');
+      final ext = (resolved?.format ?? 'mp3').replaceAll(RegExp(r'[^a-zA-Z0-9]'), '');
+      final filePath = p.join(dlDir.path, '$safeId.$ext');
       final file = File(filePath);
       final existingBytes = await file.exists() ? await file.length() : 0;
 
-      final req = http.Request('GET', Uri.parse(song.downloadUrl!));
+      final req = http.Request('GET', Uri.parse(downloadUrl));
       if (existingBytes > 0) {
         req.headers['Range'] = 'bytes=$existingBytes-';
       }
@@ -80,6 +86,10 @@ class DownloadManager extends ChangeNotifier {
       final response = await client.send(req);
       if (response.statusCode >= 400 && response.statusCode != 416) {
         throw Exception('Server returned HTTP ${response.statusCode}');
+      }
+      final contentType = (response.headers['content-type'] ?? '').toLowerCase();
+      if (contentType.contains('text/html') || contentType.contains('application/json')) {
+        throw Exception('Provider returned an error page instead of audio.');
       }
 
       final append = response.statusCode == 206 && existingBytes > 0;
@@ -112,6 +122,15 @@ class DownloadManager extends ChangeNotifier {
       await sink.close();
 
       final size = await file.length();
+      // Integrity verification: ensure file is non-empty and matches Content-Length if provided
+      if (size < 1024) {
+        if (await file.exists()) await file.delete();
+        throw Exception('Downloaded file was incomplete or invalid ($size bytes).');
+      }
+      if (total > 0 && size < total) {
+        throw Exception('Download ended early ($size / $total bytes). Tap Retry to resume.');
+      }
+
       item.progress = 1.0;
       item.status = DownloadStatus.completed;
       item.localPath = filePath;
