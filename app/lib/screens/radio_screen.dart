@@ -21,12 +21,12 @@ class _RadioScreenState extends State<RadioScreen> {
   String? _activeLabel;
 
   final _presets = const [
-    ('genre', 'Telugu Melody Classics', 'Timeless vocal melodies', Color(0xFF9B36B5)),
-    ('singer', 'S. P. Balasubrahmanyam', 'Golden era playback', Color(0xFFE86A33)),
-    ('director', 'M. M. Keeravani', 'Cinematic orchestral hits', Color(0xFF9D0208)),
-    ('director', 'Devi Sri Prasad', 'High-energy mass beats', Color(0xFFF26419)),
-    ('genre', 'Annamacharya Devotional', 'Classical devotional', Color(0xFFE09F3E)),
-    ('movie', 'Sita Ramam', 'Romantic soundtrack mood', Color(0xFFC02942)),
+    ('genre', 'Telugu Melody Classics', 'Timeless vocal melodies', Color(0xFF1E1C14)),
+    ('singer', 'S. P. Balasubrahmanyam', 'Golden era playback', Color(0xFFF5C518)),
+    ('director', 'M. M. Keeravani', 'Cinematic orchestral hits', Color(0xFFF5C518)),
+    ('director', 'Devi Sri Prasad', 'High-energy mass beats', Color(0xFF191812)),
+    ('genre', 'Annamacharya Devotional', 'Classical devotional', Color(0xFF232016)),
+    ('movie', 'Sita Ramam', 'Romantic soundtrack mood', Color(0xFFFFE57F)),
   ];
 
   Future<void> _startRadio(String type, String value) async {
@@ -139,29 +139,50 @@ class _RadioScreenState extends State<RadioScreen> {
               ),
               itemBuilder: (_, i) {
                 final (type, title, te, color) = _presets[i];
+                final isYellow = color.computeLuminance() > 0.4;
                 return GestureDetector(
                   onTap: () => _startRadio(type, title),
                   child: Container(
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(20),
-                      gradient: LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [color.withValues(alpha: 0.78), RaagaColors.plumSurface],
+                      color: color,
+                      border: Border.all(
+                        color: isYellow
+                            ? RaagaColors.lightText.withValues(alpha: 0.14)
+                            : RaagaColors.amberGlow.withValues(alpha: 0.35),
                       ),
-                      border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Icon(Icons.graphic_eq_rounded, color: Colors.white, size: 22),
+                        Icon(
+                          Icons.graphic_eq_rounded,
+                          color: isYellow ? RaagaColors.midnight : RaagaColors.amberGlow,
+                          size: 22,
+                        ),
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(title, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 13)),
-                            Text(te, maxLines: 1, style: const TextStyle(fontSize: 10.5, color: Colors.white70)),
+                            Text(
+                              title,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: isYellow ? RaagaColors.midnight : RaagaColors.ivory,
+                                fontWeight: FontWeight.w800,
+                                fontSize: 13,
+                              ),
+                            ),
+                            Text(
+                              te,
+                              maxLines: 1,
+                              style: TextStyle(
+                                fontSize: 10.5,
+                                color: isYellow ? RaagaColors.lightMuted : RaagaColors.amberGlow,
+                              ),
+                            ),
                           ],
                         ),
                       ],

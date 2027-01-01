@@ -59,13 +59,13 @@ class HomeScreen extends StatelessWidget {
               const SliverToBoxAdapter(
                 child: SectionHeader(title: 'Top Telugu Singers'),
               ),
-              SliverToBoxAdapter(child: _buildArtistStrip(context, state.topSingers, RaagaColors.amethyst)),
+              SliverToBoxAdapter(child: _buildArtistStrip(context, state.topSingers, RaagaColors.saffron)),
             ],
             if (state.musicDirectors.isNotEmpty) ...[
               const SliverToBoxAdapter(
                 child: SectionHeader(title: 'Popular Music Directors'),
               ),
-              SliverToBoxAdapter(child: _buildArtistStrip(context, state.musicDirectors, RaagaColors.saffron)),
+              SliverToBoxAdapter(child: _buildArtistStrip(context, state.musicDirectors, RaagaColors.obsidian)),
             ],
             // All curated Telugu Discover sections
             SliverList(
@@ -383,17 +383,20 @@ class HomeScreen extends StatelessWidget {
                     height: 72,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      gradient: LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [accent.withValues(alpha: 0.75), RaagaColors.plumElevated],
+                      color: index.isEven ? RaagaColors.obsidian : RaagaColors.saffron,
+                      border: Border.all(
+                        color: index.isEven ? RaagaColors.amberGlow : RaagaColors.lightText.withValues(alpha: 0.2),
+                        width: 1.4,
                       ),
-                      border: Border.all(color: RaagaColors.hairlineDark, width: 1.2),
                     ),
                     child: Center(
                       child: Text(
                         artist.name.characters.first.toUpperCase(),
-                        style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: Colors.white),
+                        style: TextStyle(
+                          fontSize: 26,
+                          fontWeight: FontWeight.w800,
+                          color: index.isEven ? RaagaColors.amberGlow : RaagaColors.midnight,
+                        ),
                       ),
                     ),
                   ),

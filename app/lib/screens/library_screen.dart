@@ -59,7 +59,7 @@ class LibraryScreen extends StatelessWidget {
                   'Liked Songs',
                   '${state.favorites.length} tracks',
                   Icons.favorite_rounded,
-                  const Color(0xFFE03E52),
+                  const Color(0xFF141411),
                   () => Navigator.push(
                     context,
                     MaterialPageRoute(
@@ -76,7 +76,7 @@ class LibraryScreen extends StatelessWidget {
                   'Downloads',
                   '${state.downloads.offlineSongs.length} offline',
                   Icons.download_done_rounded,
-                  RaagaColors.success,
+                  const Color(0xFFF5C518),
                   () => Navigator.push(context, MaterialPageRoute(builder: (_) => const DownloadsScreen())),
                 ),
                 _smartTile(
@@ -84,7 +84,7 @@ class LibraryScreen extends StatelessWidget {
                   'Recently Played',
                   '${state.recentlyPlayed.length} tracks',
                   Icons.history_rounded,
-                  RaagaColors.amethyst,
+                  const Color(0xFFF5C518),
                   () => Navigator.push(
                     context,
                     MaterialPageRoute(
@@ -101,7 +101,7 @@ class LibraryScreen extends StatelessWidget {
                   'Most Played',
                   '${state.mostPlayed.length} tracks',
                   Icons.local_fire_department_rounded,
-                  RaagaColors.saffron,
+                  const Color(0xFF141411),
                   () => Navigator.push(
                     context,
                     MaterialPageRoute(
@@ -155,18 +155,19 @@ class LibraryScreen extends StatelessWidget {
     Color color,
     VoidCallback onTap,
   ) {
+    final isYellow = color.computeLuminance() > 0.4;
     return GestureDetector(
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(20),
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [color.withValues(alpha: 0.28), RaagaColors.plumSurface],
+          color: color,
+          border: Border.all(
+            color: isYellow
+                ? RaagaColors.lightText.withValues(alpha: 0.14)
+                : RaagaColors.amberGlow.withValues(alpha: 0.35),
           ),
-          border: Border.all(color: color.withValues(alpha: 0.35)),
         ),
         child: Row(
           children: [
@@ -174,10 +175,14 @@ class LibraryScreen extends StatelessWidget {
               width: 38,
               height: 38,
               decoration: BoxDecoration(
-                color: color.withValues(alpha: 0.22),
+                color: isYellow ? RaagaColors.midnight : RaagaColors.amberGlow,
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: Icon(icon, color: color, size: 20),
+              child: Icon(
+                icon,
+                color: isYellow ? RaagaColors.amberGlow : RaagaColors.midnight,
+                size: 20,
+              ),
             ),
             const SizedBox(width: 10),
             Expanded(
@@ -185,8 +190,21 @@ class LibraryScreen extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.titleSmall),
-                  Text(subtitle, style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11)),
+                  Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                          color: isYellow ? RaagaColors.midnight : RaagaColors.ivory,
+                        ),
+                  ),
+                  Text(
+                    subtitle,
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: isYellow ? RaagaColors.lightMuted : RaagaColors.amberGlow,
+                    ),
+                  ),
                 ],
               ),
             ),

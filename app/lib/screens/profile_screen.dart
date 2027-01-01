@@ -63,13 +63,13 @@ class ProfileScreen extends StatelessWidget {
             // Listening statistics
             Row(
               children: [
-                _statCard(context, '${stats.totalPlays}', 'Plays', RaagaColors.saffron),
+                _statCard(context, '${stats.totalPlays}', 'Plays', const Color(0xFF141411)),
                 const SizedBox(width: 10),
-                _statCard(context, '${stats.totalListeningMinutes}', 'Minutes', RaagaColors.amethyst),
+                _statCard(context, '${stats.totalListeningMinutes}', 'Minutes', const Color(0xFFF5C518)),
                 const SizedBox(width: 10),
-                _statCard(context, '${stats.favoritesCount}', 'Liked', const Color(0xFFE03E52)),
+                _statCard(context, '${stats.favoritesCount}', 'Liked', const Color(0xFF141411)),
                 const SizedBox(width: 10),
-                _statCard(context, '${stats.customPlaylistsCount}', 'Playlists', RaagaColors.success),
+                _statCard(context, '${stats.customPlaylistsCount}', 'Playlists', const Color(0xFFF5C518)),
               ],
             ),
             const SizedBox(height: 20),
@@ -135,19 +135,37 @@ class ProfileScreen extends StatelessWidget {
   }
 
   Widget _statCard(BuildContext context, String value, String label, Color color) {
+    final isYellow = color.computeLuminance() > 0.4;
     return Expanded(
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 14),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(18),
-          color: color.withValues(alpha: 0.14),
-          border: Border.all(color: color.withValues(alpha: 0.32)),
+          color: color,
+          border: Border.all(
+            color: isYellow
+                ? RaagaColors.lightText.withValues(alpha: 0.14)
+                : RaagaColors.amberGlow.withValues(alpha: 0.32),
+          ),
         ),
         child: Column(
           children: [
-            Text(value, style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: color)),
+            Text(
+              value,
+              style: TextStyle(
+                fontSize: 19,
+                fontWeight: FontWeight.w800,
+                color: isYellow ? RaagaColors.midnight : RaagaColors.amberGlow,
+              ),
+            ),
             const SizedBox(height: 2),
-            Text(label, style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 10.5)),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 10.5,
+                color: isYellow ? RaagaColors.lightMuted : RaagaColors.ivory,
+              ),
+            ),
           ],
         ),
       ),

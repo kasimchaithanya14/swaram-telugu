@@ -129,7 +129,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                 ),
                 itemBuilder: (_, i) {
                   final cat = _categories[i] as Map<String, dynamic>;
-                  final accent = parseHexColor(cat['accentColor']?.toString());
+                  final isEven = i.isEven;
                   return GestureDetector(
                     onTap: () => Navigator.push(
                       context,
@@ -141,12 +141,22 @@ class _ExploreScreenState extends State<ExploreScreen> {
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(20),
-                        gradient: LinearGradient(
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                          colors: [accent.withValues(alpha: 0.72), RaagaColors.plumSurface],
+                        gradient: isEven
+                            ? const LinearGradient(
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                                colors: [Color(0xFF1F1D15), Color(0xFF10100C)],
+                              )
+                            : const LinearGradient(
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                                colors: [Color(0xFFFFEE99), Color(0xFFF5C518)],
+                              ),
+                        border: Border.all(
+                          color: isEven
+                              ? RaagaColors.amberGlow.withValues(alpha: 0.35)
+                              : RaagaColors.lightText.withValues(alpha: 0.14),
                         ),
-                        border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -156,13 +166,23 @@ class _ExploreScreenState extends State<ExploreScreen> {
                             cat['title']?.toString() ?? '',
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800, color: Colors.white, height: 1.15),
+                            style: TextStyle(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w800,
+                              color: isEven ? RaagaColors.ivory : RaagaColors.midnight,
+                              height: 1.15,
+                            ),
                           ),
                           const SizedBox(height: 3),
                           Text(
                             (cat['categoryType']?.toString() ?? 'collection').toUpperCase(),
                             maxLines: 1,
-                            style: const TextStyle(fontSize: 9.5, letterSpacing: 1.0, color: Colors.white70, fontWeight: FontWeight.w600),
+                            style: TextStyle(
+                              fontSize: 9.5,
+                              letterSpacing: 1.0,
+                              color: isEven ? RaagaColors.amberGlow : RaagaColors.lightMuted,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ],
                       ),
