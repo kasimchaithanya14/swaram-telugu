@@ -1,0 +1,207 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../models/models.dart';
+import '../state/app_state.dart';
+import '../theme/raaga_theme.dart';
+import '../widgets/raaga_widgets.dart';
+import '../widgets/song_options_sheet.dart';
+import 'search_screen.dart';
+
+class ExploreScreen extends StatefulWidget {
+  const ExploreScreen({super.key});
+
+  @override
+  State<ExploreScreen> createState() => _ExploreScreenState();
+}
+
+class _ExploreScreenState extends State<ExploreScreen> {
+  String _selectedType = 'all';
+  String _selectedSort = 'popular';
+  bool _loading = true;
+  List<dynamic> _categories = [];
+  List<Song> _songs = [];
+
+  final _types = const [
+    ('all', 'All'),
+    ('mood', 'Moods'),
+    ('decade', 'Decades'),
+    ('genre', 'Genres'),
+    ('section', 'Collections'),
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    setState(() => _loading = true);
+    try {
+      final data = await context.read<AppState>().api.getExplore(type: _selectedType, sort: _selectedSort);
+      if (!mounted) return;
+      setState(() {
+        _categories = data['categories'] as List? ?? [];
+        _songs = (data['songs'] as List? ?? [])
+            .map((e) => Song.fromJson(e as Map<String, dynamic>))
+            .toList();
+      });
+    } catch (_) {}
+    if (mounted) setState(() => _loading = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final state = context.watch<AppState>();
+    return AmbientGlowBackdrop(
+      topAccent: RaagaColors.violetSoft,
+      child: SafeArea(
+        bottom: false,
+        child: ListView(
+          padding: const EdgeInsets.only(bottom: 170),
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(18, 14, 18, 6),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Explore', style: Theme.of(context).textTheme.headlineLarge),
+                        Text('అన్వేషణ • మూడ్స్, దశాబ్దాలు & కలెక్షన్స్', style: RaagaTheme.telugu(size: 12, color: RaagaColors.amberGlow)),
+                      ],
+                    ),
+                  ),
+                  DropdownButton<String>(
+                    value: _selectedSort,
+                    underline: const SizedBox.shrink(),
+                    dropdownColor: RaagaColors.plumElevated,
+                    items: const [
+                      DropdownMenuItem(value: 'popular', child: Text('Popular')),
+                      DropdownMenuItem(value: 'newest', child: Text('Newest')),
+                      DropdownMenuItem(value: 'title', child: Text('A–Z')),
+                      DropdownMenuItem(value: 'downloadable', child: Text('Offline Ready')),
+                    ],
+                    onChanged: (v) {
+                      if (v == null) return;
+                      setState(() => _selectedSort = v);
+                      _load();
+                    },
+                  ),
+                ],
+              ),
+            ),
+            SizedBox(
+              height: 44,
+              child: ListView.separated(
+                padding: const EdgeInsets.symmetric(horizontal: 18),
+                scrollDirection: Axis.horizontal,
+                itemCount: _types.length,
+                separatorBuilder: (_, __) => const SizedBox(width: 8),
+                itemBuilder: (_, i) {
+                  final (key, label) = _types[i];
+                  final active = _selectedType == key;
+                  return ChoiceChip(
+                    label: Text(label),
+                    selected: active,
+                    selectedColor: RaagaColors.saffron,
+                    onSelected: (_) {
+                      setState(() => _selectedType = key);
+                      _load();
+                    },
+                  );
+                },
+              ),
+            ),
+            const SizedBox(height: 16),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 18),
+              child: GridView.builder(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: _categories.length,
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 2,
+                  mainAxisSpacing: 12,
+                  crossAxisSpacing: 12,
+                  childAspectRatio: 1.72,
+                ),
+                itemBuilder: (_, i) {
+                  final cat = _categories[i] as Map<String, dynamic>;
+                  final accent = parseHexColor(cat['accentColor']?.toString());
+                  return GestureDetector(
+                    onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => SearchScreen(initialQuery: cat['searchQuery']?.toString() ?? cat['title']?.toString()),
+                      ),
+                    ),
+                    child: Container(
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(20),
+                        gradient: LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [accent.withValues(alpha: 0.72), RaagaColors.plumSurface],
+                        ),
+                        border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          Text(
+                            cat['title']?.toString() ?? '',
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800, color: Colors.white, height: 1.15),
+                          ),
+                          if (cat['titleTelugu'] != null)
+                            Text(
+                              cat['titleTelugu'].toString(),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: RaagaTheme.telugu(size: 10.5, color: Colors.white70),
+                            ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+            const SectionHeader(title: 'Catalog Tracks', titleTelugu: 'అందుబాటులో ఉన్న పాటలు'),
+            if (_loading)
+              const Padding(
+                padding: EdgeInsets.all(32),
+                child: Center(child: CircularProgressIndicator(color: RaagaColors.saffron)),
+              )
+            else if (_songs.isEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 20),
+                child: Text(
+                  'No cached tracks yet. Pull to refresh on Discover or search online to populate your catalog.',
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
+              )
+            else
+              ..._songs.map(
+                (song) => Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  child: RaagaTrackTile(
+                    song: song,
+                    isFavorite: state.isFavorite(song.id),
+                    onFavorite: () => state.toggleFavorite(song),
+                    onTap: () => state.playSong(song, queue: _songs),
+                    onMore: () => showSongOptionsSheet(context, song),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}

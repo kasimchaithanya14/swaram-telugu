@@ -1,0 +1,108 @@
+import crypto from 'node:crypto';
+import { Router } from 'express';
+import { getDb, nowIso } from '../db/database';
+import { providerRegistry } from '../providers/registry';
+import { SearchOptions } from '../providers/types';
+import { getOwnerUserId } from '../services/seed';
+import { upsertSongToDb } from './discover';
+
+const router = Router();
+
+const TRENDING_SEARCHES = [
+  'Butta Bomma',
+  'బుట్ట బొమ్మ',
+  'Naatu Naatu',
+  'Samajavaragamana',
+  'Srivalli',
+  'Sita Ramam',
+  'SP Balasubrahmanyam',
+  'Sid Sriram',
+  'Annamacharya Keerthanas',
+  'Ilaiyaraaja Telugu',
+  'Devi Sri Prasad',
+  'MM Keeravani',
+];
+
+router.get('/', async (req, res) => {
+  const query = String(req.query.q || '').trim();
+  const field = String(req.query.field || 'all') as SearchOptions['field'];
+  const includeOnline = String(req.query.online || 'true') !== 'false';
+  const limit = Math.min(Math.max(Number(req.query.limit || 25), 1), 50);
+
+  if (!query) {
+    res.json({ query: '', results: [], expandedQuery: null, providerBreakdown: {} });
+    return;
+  }
+
+  const { songs, expandedQuery, providerBreakdown } = await providerRegistry.searchAll(
+    query,
+    { limit, field },
+    includeOnline
+  );
+
+  // Cache returned authorized tracks so they can be favorited, added to playlists, or opened offline as metadata
+  for (const song of songs) {
+    upsertSongToDb(song);
+  }
+
+  // Record search history
+  const db = getDb();
+  const userId = getOwnerUserId();
+  db.prepare(
+    `INSERT INTO search_history (id, user_id, query, result_count, searched_at) VALUES (?, ?, ?, ?, ?)`
+  ).run(crypto.randomUUID(), userId, query, songs.length, nowIso());
+
+  res.json({
+    query,
+    expandedQuery,
+    providerBreakdown,
+    count: songs.length,
+    results: songs,
+  });
+});
+
+router.get('/suggestions', (req, res) => {
+  const q = String(req.query.q || '').trim().toLowerCase();
+  const db = getDb();
+  const userId = getOwnerUserId();
+
+  const recentRows = db
+    .prepare(
+      `SELECT query, MAX(searched_at) AS last_at
+       FROM search_history
+       WHERE user_id = ?
+       GROUP BY query
+       ORDER BY last_at DESC
+       LIMIT 10`
+    )
+    .all(userId) as Array<{ query: string }>;
+
+  const localTitles = db
+    .prepare(`SELECT title, movie_name FROM songs WHERE is_available = 1 LIMIT 100`)
+    .all() as Array<{ title: string; movie_name: string | null }>;
+
+  const pool = new Set<string>([
+    ...TRENDING_SEARCHES,
+    ...recentRows.map((r) => r.query),
+    ...localTitles.map((t) => t.title),
+    ...localTitles.map((t) => t.movie_name || '').filter(Boolean),
+  ]);
+
+  const suggestions = q
+    ? Array.from(pool).filter((item) => item.toLowerCase().includes(q)).slice(0, 12)
+    : TRENDING_SEARCHES.slice(0, 10);
+
+  res.json({
+    suggestions,
+    recent: recentRows.map((r) => r.query),
+    trending: TRENDING_SEARCHES,
+  });
+});
+
+router.delete('/history', (_req, res) => {
+  const db = getDb();
+  db.prepare(`DELETE FROM search_history WHERE user_id = ?`).run(getOwnerUserId());
+  res.json({ ok: true });
+});
+
+export default router;

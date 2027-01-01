@@ -1,0 +1,26 @@
+# Environment secrets & local runtime data
+.env
+backend/.env
+backend/data/
+backend/dist/
+backend/node_modules/
+
+# Flutter / Dart build & caches
+app/.dart_tool/
+app/.flutter-plugins
+app/.flutter-plugins-dependencies
+app/.packages
+app/build/
+app/.idea/
+app/*.iml
+app/android/.gradle/
+app/android/local.properties
+app/android/key.properties
+app/android/app/debug/
+app/android/app/profile/
+app/android/app/release/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.log

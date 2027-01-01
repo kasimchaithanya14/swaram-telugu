@@ -1,0 +1,157 @@
+import 'package:audio_service/audio_service.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'screens/explore_screen.dart';
+import 'screens/home_screen.dart';
+import 'screens/library_screen.dart';
+import 'screens/player_screen.dart';
+import 'screens/profile_screen.dart';
+import 'screens/radio_screen.dart';
+import 'services/api_client.dart';
+import 'services/audio_player_service.dart';
+import 'services/download_manager.dart';
+import 'services/local_db_service.dart';
+import 'state/app_state.dart';
+import 'theme/raaga_theme.dart';
+import 'widgets/floating_dock.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  final localDb = LocalDbService();
+  await localDb.init();
+  final api = ApiClient();
+  final downloads = DownloadManager(localDb: localDb);
+
+  RaagaAudioHandler audioHandler;
+  if (!kIsWeb && (defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS)) {
+    audioHandler = await AudioService.init(
+      builder: () => RaagaAudioHandler(
+        localDb: localDb,
+        onTrackPlayed: (song, played, completed) {
+          api.recordPlay(song.id, durationPlayedMs: played.inMilliseconds, completed: completed);
+        },
+      ),
+      config: const AudioServiceConfig(
+        androidNotificationChannelId: 'com.raaga.music.playback',
+        androidNotificationChannelName: 'RAAGA Playback',
+        androidNotificationOngoing: true,
+        androidStopForegroundOnPause: true,
+      ),
+    );
+  } else {
+    audioHandler = RaagaAudioHandler(
+      localDb: localDb,
+      onTrackPlayed: (song, played, completed) {
+        api.recordPlay(song.id, durationPlayedMs: played.inMilliseconds, completed: completed);
+      },
+    );
+  }
+
+  final appState = AppState(
+    api: api,
+    localDb: localDb,
+    downloads: downloads,
+    audio: audioHandler,
+  );
+  await appState.bootstrap();
+
+  runApp(
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider.value(value: appState),
+        ChangeNotifierProvider.value(value: downloads),
+      ],
+      child: const RaagaApp(),
+    ),
+  );
+}
+
+class RaagaApp extends StatelessWidget {
+  const RaagaApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final state = context.watch<AppState>();
+    return MaterialApp(
+      title: state.appName,
+      debugShowCheckedModeBanner: false,
+      theme: RaagaTheme.lightTheme(),
+      darkTheme: RaagaTheme.darkTheme(),
+      themeMode: state.themeMode,
+      home: const RaagaShell(),
+    );
+  }
+}
+
+class RaagaShell extends StatefulWidget {
+  const RaagaShell({super.key});
+
+  @override
+  State<RaagaShell> createState() => _RaagaShellState();
+}
+
+class _RaagaShellState extends State<RaagaShell> {
+  int _index = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final screens = [
+      HomeScreen(
+        onOpenProfile: () => setState(() => _index = 4),
+        onOpenExplore: () => setState(() => _index = 1),
+      ),
+      const ExploreScreen(),
+      const RadioScreen(),
+      const LibraryScreen(),
+      const ProfileScreen(),
+    ];
+
+    return Scaffold(
+      extendBody: true,
+      body: Stack(
+        children: [
+          AnimatedSwitcher(
+            duration: const Duration(milliseconds: 260),
+            switchInCurve: Curves.easeOutCubic,
+            child: KeyedSubtree(
+              key: ValueKey(_index),
+              child: screens[_index],
+            ),
+          ),
+          // Floating Mini-Player + Original Floating Capsule Dock
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: SafeArea(
+              top: false,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  RaagaMiniPlayer(
+                    onExpand: () => Navigator.of(context).push(
+                      PageRouteBuilder(
+                        pageBuilder: (_, __, ___) => const PlayerScreen(),
+                        transitionsBuilder: (_, anim, __, child) => SlideTransition(
+                          position: Tween(begin: const Offset(0, 1), end: Offset.zero)
+                              .animate(CurvedAnimation(parent: anim, curve: Curves.easeOutCubic)),
+                          child: child,
+                        ),
+                      ),
+                    ),
+                  ),
+                  RaagaFloatingDock(
+                    currentIndex: _index,
+                    onTap: (i) => setState(() => _index = i),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
