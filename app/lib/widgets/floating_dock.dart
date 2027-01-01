@@ -24,15 +24,16 @@ class RaagaFloatingDock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final compact = MediaQuery.of(context).size.width < 370;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+      padding: EdgeInsets.fromLTRB(compact ? 10 : 16, 0, compact ? 10 : 16, 12),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(30),
         child: BackdropFilter(
           filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
           child: Container(
-            height: 68,
-            padding: const EdgeInsets.symmetric(horizontal: 8),
+            height: compact ? 62 : 68,
+            padding: const EdgeInsets.symmetric(horizontal: 6),
             decoration: BoxDecoration(
               gradient: isDark ? RaagaColors.dockGradient : null,
               color: isDark ? null : Colors.white.withValues(alpha: 0.92),

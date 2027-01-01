@@ -1,6 +1,7 @@
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'screens/explore_screen.dart';
 import 'screens/home_screen.dart';
@@ -18,6 +19,15 @@ import 'widgets/floating_dock.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Edge-to-edge mobile bars matching SWARAA's midnight cinema theme
+  await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+  SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
+    statusBarColor: Colors.transparent,
+    statusBarIconBrightness: Brightness.light,
+    systemNavigationBarColor: Colors.transparent,
+    systemNavigationBarIconBrightness: Brightness.light,
+  ));
 
   final localDb = LocalDbService();
   await localDb.init();
@@ -37,8 +47,10 @@ Future<void> main() async {
       config: const AudioServiceConfig(
         androidNotificationChannelId: 'com.swaraa.music.playback',
         androidNotificationChannelName: 'SWARAA Playback',
+        androidNotificationChannelDescription: 'Lock-screen and background music controls for SWARAA',
         androidNotificationOngoing: true,
         androidStopForegroundOnPause: true,
+        androidResumeOnClick: true,
       ),
     );
   } else {
@@ -82,6 +94,15 @@ class RaagaApp extends StatelessWidget {
       theme: RaagaTheme.lightTheme(),
       darkTheme: RaagaTheme.darkTheme(),
       themeMode: state.themeMode,
+      builder: (context, child) {
+        final mq = MediaQuery.of(context);
+        // Clamp extreme system font scaling so cards/dock stay crisp on every mobile screen
+        final clampedScaler = mq.textScaler.clamp(minScaleFactor: 0.85, maxScaleFactor: 1.18);
+        return MediaQuery(
+          data: mq.copyWith(textScaler: clampedScaler),
+          child: child ?? const SizedBox.shrink(),
+        );
+      },
       home: const RaagaShell(),
     );
   }

@@ -67,10 +67,19 @@ class _PlayerScreenState extends State<PlayerScreen> {
               ),
             ),
             child: SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 22),
-                child: Column(
-                  children: [
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final artSize = (constraints.maxWidth * 0.72)
+                      .clamp(190.0, (constraints.maxHeight * 0.38).clamp(190.0, 320.0));
+                  return SingleChildScrollView(
+                    physics: const BouncingScrollPhysics(),
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 20),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
@@ -106,8 +115,8 @@ class _PlayerScreenState extends State<PlayerScreen> {
                         ),
                       ],
                     ),
-                    const Spacer(),
-                    // Cinematic glowing artwork
+                    const SizedBox(height: 12),
+                    // Cinematic glowing artwork (fits every mobile screen height)
                     Container(
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(28),
@@ -121,11 +130,11 @@ class _PlayerScreenState extends State<PlayerScreen> {
                       ),
                       child: RaagaArtwork(
                         url: song.artworkUrl,
-                        size: MediaQuery.of(context).size.width.clamp(240.0, 320.0) - 24,
+                        size: artSize,
                         radius: 28,
                       ),
                     ),
-                    const Spacer(),
+                    const SizedBox(height: 18),
                     // Title + Favorite
                     Row(
                       children: [
@@ -367,11 +376,15 @@ class _PlayerScreenState extends State<PlayerScreen> {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 12),
                   ],
                 ),
               ),
             ),
+          );
+        },
+      ),
+    ),
           ),
         );
       },

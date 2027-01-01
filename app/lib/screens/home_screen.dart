@@ -258,9 +258,11 @@ class HomeScreen extends StatelessWidget {
   }
 
   Widget _buildFeaturedHero(BuildContext context, AppState state, Song song) {
+    final screenW = MediaQuery.of(context).size.width;
+    final artSize = screenW < 380 ? 96.0 : 124.0;
     return Container(
-      margin: const EdgeInsets.fromLTRB(18, 8, 18, 6),
-      padding: const EdgeInsets.all(18),
+      margin: const EdgeInsets.fromLTRB(16, 8, 16, 6),
+      padding: EdgeInsets.all(screenW < 380 ? 14 : 18),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(28),
         gradient: RaagaColors.heroBackdrop,
@@ -275,8 +277,8 @@ class HomeScreen extends StatelessWidget {
       ),
       child: Row(
         children: [
-          RaagaArtwork(url: song.artworkUrl, size: 124, radius: 22),
-          const SizedBox(width: 16),
+          RaagaArtwork(url: song.artworkUrl, size: artSize, radius: 22),
+          const SizedBox(width: 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

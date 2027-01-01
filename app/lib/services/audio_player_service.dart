@@ -92,9 +92,15 @@ class RaagaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
           MediaControl.stop,
         ],
         systemActions: const {
+          MediaAction.play,
+          MediaAction.pause,
+          MediaAction.playPause,
+          MediaAction.skipToNext,
+          MediaAction.skipToPrevious,
           MediaAction.seek,
           MediaAction.seekForward,
           MediaAction.seekBackward,
+          MediaAction.stop,
         },
         androidCompactActionIndices: const [0, 1, 2],
         processingState: const {
@@ -108,6 +114,7 @@ class RaagaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
         updatePosition: _player.position,
         bufferedPosition: _player.bufferedPosition,
         speed: _player.speed,
+        queueIndex: _currentIndex >= 0 ? _currentIndex : null,
       ));
 
       if (event.processingState == ProcessingState.completed) {
