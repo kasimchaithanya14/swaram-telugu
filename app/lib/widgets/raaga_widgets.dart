@@ -406,17 +406,22 @@ class AmbientGlowBackdrop extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    if (!isDark) return child;
     return Container(
       decoration: BoxDecoration(
-        gradient: RadialGradient(
-          center: const Alignment(-0.75, -0.9),
-          radius: 1.45,
-          colors: [
-            topAccent.withValues(alpha: 0.58),
-            RaagaColors.obsidian,
-            RaagaColors.midnight,
-          ],
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: isDark
+              ? [
+                  const Color(0xFF2B2613),
+                  RaagaColors.obsidian,
+                  RaagaColors.midnight,
+                ]
+              : [
+                  const Color(0xFFFFF3B8), // Warm sunlit light yellow top
+                  const Color(0xFFFFFBE6), // Airy light yellow mid
+                  const Color(0xFFFFFDF2), // Clean pale yellow-white bottom
+                ],
           stops: const [0.0, 0.45, 1.0],
         ),
       ),

@@ -1,70 +1,71 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-/// Completely original cinematic visual identity for RAAGA:
-/// Deep midnight black obsidian, velvet burgundy/wine-red gradients,
-/// warm saffron-orange accents, and subtle royal amethyst highlights.
+/// Original SWARAA visual identity: Black & Light Yellow palette.
+/// Light (default): Soft sunlit light-yellow background with jet-black typography,
+/// obsidian floating dock/mini-player, and warm yellow highlights.
+/// Dark: Matte obsidian black with soft light-yellow ambient glow and accents.
 class RaagaColors {
-  // Core Midnight & Wine Dark Palette
-  static const Color midnight = Color(0xFF07060B);
-  static const Color obsidian = Color(0xFF0F0B16);
-  static const Color plumSurface = Color(0xFF171022);
-  static const Color plumElevated = Color(0xFF21152C);
-  static const Color wineDeep = Color(0xFF3E0C20);
-  static const Color burgundy = Color(0xFF6B1432);
-  static const Color saffron = Color(0xFFFF7A3D);
-  static const Color amberGlow = Color(0xFFFFA552);
-  static const Color amethyst = Color(0xFF9B5DE5);
-  static const Color violetSoft = Color(0xFF5A189A);
-  static const Color ivory = Color(0xFFFAF3ED);
-  static const Color mutedRose = Color(0xFFC4A7B3);
-  static const Color hairlineDark = Color(0x1FFDE8DC);
+  // Core Black & Light Yellow Palette
+  static const Color midnight = Color(0xFF0C0C0A);
+  static const Color obsidian = Color(0xFF141411);
+  static const Color plumSurface = Color(0xFF1C1B16);
+  static const Color plumElevated = Color(0xFF26241C);
+  static const Color wineDeep = Color(0xFF332D14);
+  static const Color burgundy = Color(0xFF423A18);
+  static const Color saffron = Color(0xFFF5C518);      // Signature sunlit yellow accent
+  static const Color amberGlow = Color(0xFFFFE57F);    // Soft light yellow highlight
+  static const Color amethyst = Color(0xFF1A1915);     // Rich matte black secondary
+  static const Color violetSoft = Color(0xFF2E2B1E);
+  static const Color ivory = Color(0xFFFFFBE8);        // Crisp light-cream yellow ink on dark
+  static const Color mutedRose = Color(0xFFD6CAA0);    // Warm muted yellow-grey
+  static const Color hairlineDark = Color(0x28FFE57F);
 
   // Semantic
-  static const Color success = Color(0xFF38C98F);
-  static const Color warning = Color(0xFFF6AE2D);
-  static const Color danger = Color(0xFFFF5A5F);
-  static const Color previewBadge = Color(0xFFB56CEB);
+  static const Color success = Color(0xFF1B8A5A);
+  static const Color warning = Color(0xFFB7791F);
+  static const Color danger = Color(0xFFD64545);
+  static const Color previewBadge = Color(0xFF8B6B00);
 
-  // Light "Ivory Dawn" Palette
-  static const Color lightBg = Color(0xFFFBF5EF);
-  static const Color lightSurface = Color(0xFFFFFFFF);
-  static const Color lightElevated = Color(0xFFF3E9E2);
-  static const Color lightText = Color(0xFF1E0D16);
-  static const Color lightMuted = Color(0xFF6D505C);
-  static const Color lightAccent = Color(0xFFD6511A);
-  static const Color hairlineLight = Color(0x1A2E0F1D);
+  // Light "Sunlit Black & Yellow" Palette (DEFAULT)
+  static const Color lightBg = Color(0xFFFFFBE6);      // Soft light yellow background
+  static const Color lightSurface = Color(0xFFFFFFFF); // Crisp card surface
+  static const Color lightElevated = Color(0xFFFFF3BF);// Light butter-yellow elevated surface
+  static const Color lightText = Color(0xFF11110E);    // Jet black text
+  static const Color lightMuted = Color(0xFF4E4938);   // Warm dark charcoal muted text
+  static const Color lightAccent = Color(0xFF11110E);  // Matte black primary control with yellow ink
+  static const Color hairlineLight = Color(0x1F11110E);
 
-  // Signature Gradients
+  // Signature Black & Light Yellow Gradients
   static const LinearGradient heroBackdrop = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color(0xFF4A0E27), Color(0xFF220C22), Color(0xFF07060B)],
-    stops: [0.0, 0.48, 1.0],
+    colors: [Color(0xFF232016), Color(0xFF14130F), Color(0xFF0A0A08)],
+    stops: [0.0, 0.55, 1.0],
   );
 
   static const LinearGradient accentGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color(0xFFFF8C42), Color(0xFFE03E52)],
+    colors: [Color(0xFFFFE57F), Color(0xFFF5C518)],
   );
 
   static const LinearGradient amethystGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color(0xFF7B2CBF), Color(0xFF3E0C20)],
+    colors: [Color(0xFF2B281B), Color(0xFF11110E)],
   );
 
   static const LinearGradient dockGradient = LinearGradient(
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
-    colors: [Color(0xE8221329), Color(0xF5120A19)],
+    colors: [Color(0xF01B1A14), Color(0xFA0E0E0B)],
   );
 
-  static LinearGradient cardGradient(Color accent) => LinearGradient(
+  static LinearGradient cardGradient(Color accent) => const LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
-        colors: [accent.withValues(alpha: 0.34), const Color(0xFF140D1B)],
+        colors: [Color(0xFFFFF3BF), Color(0xFFFFFFFF)],
       );
 }
 
@@ -82,23 +83,23 @@ class RaagaTheme {
       titleSmall: base.titleSmall?.copyWith(color: primary, fontWeight: FontWeight.w600),
       bodyLarge: base.bodyLarge?.copyWith(color: primary),
       bodyMedium: base.bodyMedium?.copyWith(color: secondary),
-      bodySmall: base.bodySmall?.copyWith(color: secondary.withValues(alpha: 0.85)),
+      bodySmall: base.bodySmall?.copyWith(color: secondary.withValues(alpha: 0.88)),
       labelLarge: base.labelLarge?.copyWith(color: primary, fontWeight: FontWeight.w700),
       labelSmall: base.labelSmall?.copyWith(color: secondary, letterSpacing: 0.4),
     );
   }
 
-  /// Helper for authentic Telugu Unicode rendering with balanced line-height.
+  /// Kept for compatibility with any metadata helper calls.
   static TextStyle telugu({
     double size = 14,
     FontWeight weight = FontWeight.w500,
     Color? color,
     double height = 1.4,
   }) {
-    return GoogleFonts.notoSansTelugu(
+    return GoogleFonts.plusJakartaSans(
       fontSize: size,
       fontWeight: weight,
-      color: color ?? RaagaColors.ivory,
+      color: color ?? RaagaColors.lightText,
       height: height,
     );
   }
@@ -110,10 +111,10 @@ class RaagaTheme {
       brightness: Brightness.dark,
       scaffoldBackgroundColor: RaagaColors.midnight,
       colorScheme: const ColorScheme.dark(
-        primary: RaagaColors.saffron,
-        onPrimary: Color(0xFF1A0805),
-        secondary: RaagaColors.amethyst,
-        onSecondary: Colors.white,
+        primary: RaagaColors.amberGlow,
+        onPrimary: RaagaColors.midnight,
+        secondary: RaagaColors.saffron,
+        onSecondary: RaagaColors.midnight,
         surface: RaagaColors.plumSurface,
         onSurface: RaagaColors.ivory,
         error: RaagaColors.danger,
@@ -123,7 +124,7 @@ class RaagaTheme {
         backgroundColor: Colors.transparent,
         elevation: 0,
         centerTitle: false,
-        iconTheme: const IconThemeData(color: RaagaColors.ivory),
+        iconTheme: const IconThemeData(color: RaagaColors.amberGlow),
         titleTextStyle: textTheme.titleLarge,
       ),
       cardTheme: CardThemeData(
@@ -148,14 +149,14 @@ class RaagaTheme {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(18),
-          borderSide: const BorderSide(color: RaagaColors.saffron, width: 1.4),
+          borderSide: const BorderSide(color: RaagaColors.amberGlow, width: 1.5),
         ),
       ),
       sliderTheme: SliderThemeData(
-        activeTrackColor: RaagaColors.saffron,
-        inactiveTrackColor: Colors.white.withValues(alpha: 0.14),
-        thumbColor: RaagaColors.amberGlow,
-        overlayColor: RaagaColors.saffron.withValues(alpha: 0.2),
+        activeTrackColor: RaagaColors.amberGlow,
+        inactiveTrackColor: Colors.white.withValues(alpha: 0.16),
+        thumbColor: RaagaColors.saffron,
+        overlayColor: RaagaColors.amberGlow.withValues(alpha: 0.2),
         trackHeight: 4,
       ),
       bottomSheetTheme: const BottomSheetThemeData(
@@ -165,8 +166,8 @@ class RaagaTheme {
         ),
       ),
       snackBarTheme: SnackBarThemeData(
-        backgroundColor: RaagaColors.plumElevated,
-        contentTextStyle: textTheme.bodyMedium?.copyWith(color: RaagaColors.ivory),
+        backgroundColor: RaagaColors.obsidian,
+        contentTextStyle: textTheme.bodyMedium?.copyWith(color: RaagaColors.amberGlow),
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       ),
@@ -180,10 +181,10 @@ class RaagaTheme {
       brightness: Brightness.light,
       scaffoldBackgroundColor: RaagaColors.lightBg,
       colorScheme: const ColorScheme.light(
-        primary: RaagaColors.lightAccent,
-        onPrimary: Colors.white,
-        secondary: RaagaColors.violetSoft,
-        onSecondary: Colors.white,
+        primary: RaagaColors.lightText,
+        onPrimary: RaagaColors.amberGlow,
+        secondary: RaagaColors.saffron,
+        onSecondary: RaagaColors.lightText,
         surface: RaagaColors.lightSurface,
         onSurface: RaagaColors.lightText,
         error: RaagaColors.danger,
@@ -192,6 +193,7 @@ class RaagaTheme {
       appBarTheme: AppBarTheme(
         backgroundColor: Colors.transparent,
         elevation: 0,
+        centerTitle: false,
         iconTheme: const IconThemeData(color: RaagaColors.lightText),
         titleTextStyle: textTheme.titleLarge,
       ),
@@ -203,11 +205,49 @@ class RaagaTheme {
           side: const BorderSide(color: RaagaColors.hairlineLight),
         ),
       ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: RaagaColors.lightSurface,
+        hintStyle: const TextStyle(color: RaagaColors.lightMuted),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(18),
+          borderSide: const BorderSide(color: RaagaColors.hairlineLight),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(18),
+          borderSide: const BorderSide(color: RaagaColors.hairlineLight),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(18),
+          borderSide: const BorderSide(color: RaagaColors.lightText, width: 1.5),
+        ),
+      ),
+      chipTheme: ChipThemeData(
+        backgroundColor: RaagaColors.lightElevated,
+        selectedColor: RaagaColors.lightText,
+        labelStyle: const TextStyle(color: RaagaColors.lightText, fontWeight: FontWeight.w600),
+        secondaryLabelStyle: const TextStyle(color: RaagaColors.amberGlow, fontWeight: FontWeight.w700),
+        side: const BorderSide(color: RaagaColors.hairlineLight),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      ),
       sliderTheme: SliderThemeData(
-        activeTrackColor: RaagaColors.lightAccent,
-        inactiveTrackColor: RaagaColors.lightText.withValues(alpha: 0.14),
-        thumbColor: RaagaColors.lightAccent,
+        activeTrackColor: RaagaColors.lightText,
+        inactiveTrackColor: RaagaColors.lightText.withValues(alpha: 0.16),
+        thumbColor: RaagaColors.saffron,
+        overlayColor: RaagaColors.saffron.withValues(alpha: 0.22),
         trackHeight: 4,
+      ),
+      bottomSheetTheme: const BottomSheetThemeData(
+        backgroundColor: RaagaColors.lightBg,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        ),
+      ),
+      snackBarTheme: SnackBarThemeData(
+        backgroundColor: RaagaColors.lightText,
+        contentTextStyle: textTheme.bodyMedium?.copyWith(color: RaagaColors.amberGlow),
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       ),
     );
   }

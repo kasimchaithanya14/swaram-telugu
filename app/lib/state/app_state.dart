@@ -16,7 +16,7 @@ class AppState extends ChangeNotifier {
   final RaagaAudioHandler audio;
 
   String appName = AppConfig.defaultAppName;
-  ThemeMode themeMode = ThemeMode.dark;
+  ThemeMode themeMode = ThemeMode.light;
   String language = 'en';
   bool isOffline = false;
   bool isLoadingHome = false;
@@ -65,6 +65,7 @@ class AppState extends ChangeNotifier {
     authToken = prefs.getString('raaga_auth_token');
     api.authToken = authToken;
     final savedTheme = prefs.getString('raaga_theme_mode');
+    if (savedTheme == 'dark') themeMode = ThemeMode.dark;
     if (savedTheme == 'light') themeMode = ThemeMode.light;
     final savedName = prefs.getString('raaga_app_name');
     if (savedName != null && savedName.isNotEmpty && savedName != 'RAAGA' && savedName != 'SWARAM') {

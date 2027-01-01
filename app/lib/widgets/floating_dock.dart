@@ -35,16 +35,15 @@ class RaagaFloatingDock extends StatelessWidget {
             height: compact ? 62 : 68,
             padding: const EdgeInsets.symmetric(horizontal: 6),
             decoration: BoxDecoration(
-              gradient: isDark ? RaagaColors.dockGradient : null,
-              color: isDark ? null : Colors.white.withValues(alpha: 0.92),
+              gradient: RaagaColors.dockGradient,
               borderRadius: BorderRadius.circular(30),
               border: Border.all(
-                color: isDark ? RaagaColors.hairlineDark : RaagaColors.hairlineLight,
+                color: RaagaColors.amberGlow.withValues(alpha: 0.28),
                 width: 1.1,
               ),
               boxShadow: [
                 BoxShadow(
-                  color: (isDark ? Colors.black : RaagaColors.burgundy).withValues(alpha: isDark ? 0.55 : 0.14),
+                  color: Colors.black.withValues(alpha: isDark ? 0.55 : 0.24),
                   blurRadius: 28,
                   offset: const Offset(0, 12),
                 ),
@@ -69,9 +68,9 @@ class RaagaFloatingDock extends StatelessWidget {
                         boxShadow: selected
                             ? [
                                 BoxShadow(
-                                  color: RaagaColors.saffron.withValues(alpha: 0.42),
-                                  blurRadius: 14,
-                                  offset: const Offset(0, 4),
+                                  color: RaagaColors.amberGlow.withValues(alpha: 0.40),
+                                  blurRadius: 12,
+                                  offset: const Offset(0, 3),
                                 ),
                               ]
                             : null,
@@ -82,9 +81,7 @@ class RaagaFloatingDock extends StatelessWidget {
                           Icon(
                             item.icon,
                             size: selected ? 21 : 20,
-                            color: selected
-                                ? Colors.white
-                                : (isDark ? RaagaColors.mutedRose : RaagaColors.lightMuted),
+                            color: selected ? RaagaColors.midnight : RaagaColors.ivory.withValues(alpha: 0.72),
                           ),
                           const SizedBox(height: 2),
                           Text(
@@ -92,10 +89,8 @@ class RaagaFloatingDock extends StatelessWidget {
                             maxLines: 1,
                             style: TextStyle(
                               fontSize: 9.8,
-                              fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                              color: selected
-                                  ? Colors.white
-                                  : (isDark ? RaagaColors.mutedRose : RaagaColors.lightMuted),
+                              fontWeight: selected ? FontWeight.w800 : FontWeight.w500,
+                              color: selected ? RaagaColors.midnight : RaagaColors.ivory.withValues(alpha: 0.72),
                             ),
                           ),
                         ],
@@ -124,7 +119,6 @@ class RaagaMiniPlayer extends StatelessWidget {
       valueListenable: state.audio.currentSong,
       builder: (context, song, _) {
         if (song == null) return const SizedBox.shrink();
-        final isDark = Theme.of(context).brightness == Brightness.dark;
         final isFav = state.isFavorite(song.id);
 
         return Padding(
@@ -137,21 +131,18 @@ class RaagaMiniPlayer extends StatelessWidget {
                 filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
                 child: Container(
                   decoration: BoxDecoration(
-                    gradient: isDark
-                        ? const LinearGradient(
-                            begin: Alignment.centerLeft,
-                            end: Alignment.centerRight,
-                            colors: [Color(0xEB3B1024), Color(0xEB1B1028)],
-                          )
-                        : null,
-                    color: isDark ? null : Colors.white.withValues(alpha: 0.96),
+                    gradient: const LinearGradient(
+                      begin: Alignment.centerLeft,
+                      end: Alignment.centerRight,
+                      colors: [Color(0xF5191812), Color(0xF510100D)],
+                    ),
                     borderRadius: BorderRadius.circular(24),
                     border: Border.all(
-                      color: RaagaColors.saffron.withValues(alpha: 0.35),
+                      color: RaagaColors.amberGlow.withValues(alpha: 0.42),
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: RaagaColors.burgundy.withValues(alpha: 0.35),
+                        color: Colors.black.withValues(alpha: 0.28),
                         blurRadius: 18,
                         offset: const Offset(0, 6),
                       ),
@@ -174,13 +165,13 @@ class RaagaMiniPlayer extends StatelessWidget {
                                     song.title,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: Theme.of(context).textTheme.titleSmall?.copyWith(fontSize: 13.5),
+                                    style: Theme.of(context).textTheme.titleSmall?.copyWith(fontSize: 13.5, color: RaagaColors.ivory),
                                   ),
                                   Text(
                                     song.subtitleDisplay,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11),
+                                    style: const TextStyle(fontSize: 11, color: RaagaColors.mutedRose),
                                   ),
                                 ],
                               ),
@@ -188,7 +179,7 @@ class RaagaMiniPlayer extends StatelessWidget {
                             IconButton(
                               icon: Icon(
                                 isFav ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-                                color: isFav ? RaagaColors.saffron : null,
+                                color: isFav ? RaagaColors.amberGlow : RaagaColors.ivory,
                                 size: 20,
                               ),
                               onPressed: () => state.toggleFavorite(song),
@@ -207,14 +198,14 @@ class RaagaMiniPlayer extends StatelessWidget {
                                   ),
                                   child: Icon(
                                     playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
-                                    color: Colors.white,
+                                    color: RaagaColors.midnight,
                                     size: 22,
                                   ),
                                 ),
                               ),
                             ),
                             IconButton(
-                              icon: const Icon(Icons.skip_next_rounded, size: 22),
+                              icon: const Icon(Icons.skip_next_rounded, size: 22, color: RaagaColors.ivory),
                               onPressed: () => state.audio.skipToNext(),
                             ),
                           ],

@@ -82,8 +82,8 @@ router.get('/embed', (req, res) => {
     body {
       min-height: 100vh;
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      color: #FAF3ED;
-      background: radial-gradient(circle at 20% 0%, #4A0E27 0%, #190B1E 45%, #07060B 100%);
+      color: #11110E;
+      background: linear-gradient(180deg, #FFF3B8 0%, #FFFBE6 55%, #FFFDF2 100%);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -93,11 +93,12 @@ router.get('/embed', (req, res) => {
     .shell {
       width: 100%;
       max-width: 920px;
-      background: rgba(23, 16, 34, 0.85);
-      border: 1px solid rgba(253, 232, 220, 0.14);
+      background: #141411;
+      color: #FFFBE8;
+      border: 1px solid rgba(255, 229, 127, 0.28);
       border-radius: 26px;
       padding: 20px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+      box-shadow: 0 24px 60px rgba(17, 17, 14, 0.28);
     }
     .top {
       display: flex;

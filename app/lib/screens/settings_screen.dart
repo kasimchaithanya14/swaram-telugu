@@ -178,7 +178,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
               child: Column(
                 children: [
                   SwitchListTile(
-                    title: const Text('Dark Mode (Cinematic Default)'),
+                    title: const Text('Dark Black & Yellow Mode'),
+                    subtitle: const Text('Off = Light Yellow & Black (default)'),
                     value: state.themeMode == ThemeMode.dark,
                     activeThumbColor: RaagaColors.saffron,
                     onChanged: (dark) => state.updateThemeMode(dark ? ThemeMode.dark : ThemeMode.light),

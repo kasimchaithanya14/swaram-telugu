@@ -42,7 +42,7 @@ export const FEATURED_ARTISTS = [
 
 export const DEFAULT_SETTINGS: Record<string, unknown> = {
   appName: config.appName,
-  themeMode: 'dark',
+  themeMode: 'light',
   language: 'en',
   audioQuality: 'very_high',
   downloadQuality: 'very_high',
@@ -141,6 +141,8 @@ export function seedDatabase(): string {
   }
   db.prepare(`UPDATE app_settings SET value_json = ?, updated_at = ? WHERE user_id = ? AND key = 'appName'`)
     .run(JSON.stringify(config.appName), now, owner.id);
+  db.prepare(`UPDATE app_settings SET value_json = '"light"', updated_at = ? WHERE user_id = ? AND key = 'themeMode'`)
+    .run(now, owner.id);
   db.prepare(`UPDATE app_settings SET value_json = '"en"', updated_at = ? WHERE user_id = ? AND key = 'language'`)
     .run(now, owner.id);
   db.prepare(`UPDATE app_settings SET value_json = 'false', updated_at = ? WHERE user_id = ? AND key = 'showTeluguTransliteration'`)

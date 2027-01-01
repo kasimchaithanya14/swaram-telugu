@@ -121,7 +121,7 @@ class HomeScreen extends StatelessWidget {
                   ),
                   Text(
                     '${_greeting()} • Personal Telugu Music',
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(color: RaagaColors.amberGlow),
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(color: RaagaColors.lightMuted, fontWeight: FontWeight.w600),
                   ),
                 ],
               ),
@@ -217,11 +217,11 @@ class HomeScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 14),
-          Text('Your Personal\nTelugu Cinema Stage', style: Theme.of(context).textTheme.headlineLarge),
+          Text('Your Personal\nTelugu Cinema Stage', style: Theme.of(context).textTheme.headlineLarge?.copyWith(color: RaagaColors.ivory)),
           const SizedBox(height: 6),
-          Text(
+          const Text(
             'Stream, discover & organize your favorite Telugu soundtracks',
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: RaagaColors.amberGlow),
+            style: TextStyle(color: RaagaColors.amberGlow, fontSize: 13.5),
           ),
           const SizedBox(height: 16),
           Wrap(
@@ -296,14 +296,14 @@ class HomeScreen extends StatelessWidget {
                   song.title,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(fontSize: 20, height: 1.15),
+                  style: Theme.of(context).textTheme.titleLarge?.copyWith(fontSize: 20, height: 1.15, color: RaagaColors.ivory),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   song.singersDisplay,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.bodySmall,
+                  style: const TextStyle(color: RaagaColors.mutedRose, fontSize: 12),
                 ),
                 const SizedBox(height: 12),
                 Row(
@@ -311,7 +311,7 @@ class HomeScreen extends StatelessWidget {
                     ElevatedButton.icon(
                       style: ElevatedButton.styleFrom(
                         backgroundColor: RaagaColors.saffron,
-                        foregroundColor: Colors.white,
+                        foregroundColor: RaagaColors.midnight,
                         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                       ),
