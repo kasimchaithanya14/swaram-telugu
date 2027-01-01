@@ -12,7 +12,27 @@ RAAGA strictly respects copyright, DRM, and platform Terms of Service. **No fake
 | `youtube_meta` | YouTube Data API v3 | **Yes** (`YOUTUBE_API_KEY`) | `external_only` | **No** | Strictly video/metadata discovery; opens official YouTube URL externally. Never extracts audio. |
 | `lrclib` | LRCLIB Lyrics (Optional) | Opt-in flag (`ENABLE_LRCLIB_LYRICS=true`) | Lyrics only | N/A | Disabled by default. Admin-provided lyrics always take priority. Copyrighted sites are never scraped. |
 
-## Adding Credentials
+## Connecting Your Own Spotify Account (Full-Length Main Telugu Songs)
+
+SWARAA includes an official **Spotify Web API + OAuth 2.0 + Web Playback SDK / Spotify Connect** integration (`backend/src/providers/spotify.ts`, `backend/src/routes/spotify.ts`).
+
+1. Go to [developer.spotify.com/dashboard](https://developer.spotify.com/dashboard) and click **Create App**.
+2. Add this exact **Redirect URI**:
+   ```
+   http://127.0.0.1:4000/api/spotify/callback
+   ```
+3. Copy your **Client ID** and **Client Secret** into `backend/.env`:
+   ```env
+   SPOTIFY_CLIENT_ID=your_client_id
+   SPOTIFY_CLIENT_SECRET=your_client_secret
+   SPOTIFY_REDIRECT_URI=http://127.0.0.1:4000/api/spotify/callback
+   ```
+4. Restart the backend (`npm run dev`), open **Settings → Connect Spotify Account**, and click **Connect Spotify**.
+   - **Spotify Premium**: unlocks full-length streaming via the official Spotify Web Playback SDK & Spotify Connect.
+   - **Spotify Free**: syncs catalog search, playlists, liked songs, and **Open Official** links.
+   - Offline MP3 downloading is prohibited by Spotify DRM/Terms.
+
+## Adding Other Credentials
 
 Set keys only in `backend/.env` (never inside the Flutter app):
 

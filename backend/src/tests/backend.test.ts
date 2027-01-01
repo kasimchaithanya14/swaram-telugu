@@ -222,6 +222,21 @@ describe('RAAGA API Server End-to-End', () => {
     assert.ok(fullOnlyRes.results.every((s) => s.playbackMode === 'full_stream' || s.playbackMode === 'local_file'));
   });
 
+  it('Reports Spotify status and cleans up non-movie filler tracks', async () => {
+    const status = (await (await fetch(`${baseUrl}/api/spotify/status`)).json()) as {
+      connected: boolean;
+      redirectUri: string;
+    };
+    assert.equal(typeof status.connected, 'boolean');
+    assert.ok(status.redirectUri.includes('/api/spotify/callback'));
+
+    const cleanup = (await (
+      await fetch(`${baseUrl}/api/spotify/cleanup-filler`, { method: 'POST' })
+    ).json()) as { ok: boolean; internetArchiveDisabled: boolean };
+    assert.equal(cleanup.ok, true);
+    assert.equal(cleanup.internetArchiveDisabled, true);
+  });
+
   it('Updates and backs up settings including very_high quality', async () => {
     const putRes = await fetch(`${baseUrl}/api/settings`, {
       method: 'PUT',

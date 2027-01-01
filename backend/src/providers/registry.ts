@@ -5,6 +5,7 @@ import { AdminLocalProvider } from './adminLocal';
 import { InternetArchiveProvider } from './internetArchive';
 import { ItunesProvider } from './itunes';
 import { JamendoProvider } from './jamendo';
+import { SpotifyProvider } from './spotify';
 import { MusicProviderAdapter, ProviderSong, ProviderStatus, SearchOptions } from './types';
 import { YouTubeMetadataProvider } from './youtube';
 
@@ -14,6 +15,7 @@ export class ProviderRegistry {
   constructor() {
     this.providers = [
       new AdminLocalProvider(),
+      new SpotifyProvider(),
       new InternetArchiveProvider(),
       new ItunesProvider(),
       new JamendoProvider(),

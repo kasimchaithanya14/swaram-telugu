@@ -18,6 +18,11 @@ export const config = {
   uploadDir: path.resolve(rootDir, process.env.UPLOAD_DIR || './data/uploads'),
   jamendoClientId: process.env.JAMENDO_CLIENT_ID || '',
   youtubeApiKey: process.env.YOUTUBE_API_KEY || '',
+  spotifyClientId: process.env.SPOTIFY_CLIENT_ID || '',
+  spotifyClientSecret: process.env.SPOTIFY_CLIENT_SECRET || '',
+  spotifyRedirectUri:
+    process.env.SPOTIFY_REDIRECT_URI ||
+    `http://127.0.0.1:${process.env.PORT || 4000}/api/spotify/callback`,
   musicBrainzUserAgent:
     process.env.MUSICBRAINZ_USER_AGENT || 'RAAGA-Personal-Music-App/1.0 (https://localhost/raaga)',
   enableLrclibLyrics: String(process.env.ENABLE_LRCLIB_LYRICS || 'false').toLowerCase() === 'true',

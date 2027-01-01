@@ -42,8 +42,39 @@
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="favicon.png"/>
 
-  <title>SWARAM</title>
   <link rel="manifest" href="manifest.json">
+  <!-- Official Spotify Web Playback SDK (Full-length streaming for connected Spotify Premium accounts) -->
+  <script src="https://sdk.scdn.co/spotify-player.js"></script>
+  <script>
+    window.swaraaSpotifyDeviceId = null;
+    window.onSpotifyWebPlaybackSDKReady = () => {
+      window.swaraaInitSpotifyPlayer = async (apiBaseUrl) => {
+        const res = await fetch(`${apiBaseUrl}/api/spotify/token`);
+        if (!res.ok) return null;
+        const data = await res.json();
+        if (!data.isPremium || !data.accessToken) return null;
+        if (window.swaraaSpotifyPlayer) return window.swaraaSpotifyDeviceId;
+        const player = new Spotify.Player({
+          name: 'SWARAA Web Player',
+          getOAuthToken: async (cb) => {
+            const t = await fetch(`${apiBaseUrl}/api/spotify/token`);
+            if (t.ok) cb((await t.json()).accessToken);
+          },
+          volume: 0.85,
+        });
+        player.addListener('ready', ({ device_id }) => {
+          window.swaraaSpotifyDeviceId = device_id;
+          console.log('SWARAA Spotify Web Player ready:', device_id);
+        });
+        player.addListener('not_ready', () => {
+          window.swaraaSpotifyDeviceId = null;
+        });
+        await player.connect();
+        window.swaraaSpotifyPlayer = player;
+        return window.swaraaSpotifyDeviceId;
+      };
+    };
+  </script>
 </head>
 <body>
   <!--

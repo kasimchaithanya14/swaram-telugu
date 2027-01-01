@@ -237,4 +237,16 @@ class ApiClient {
   Future<Map<String, dynamic>> adminCheckAvailability() => _post('/api/admin/check-availability');
   Future<Map<String, dynamic>> adminImportFolder(String folderPath) =>
       _post('/api/admin/import-folder', {'folderPath': folderPath});
+
+  // Official Spotify Account & Connect integration
+  Future<Map<String, dynamic>> getSpotifyStatus() => _get('/api/spotify/status');
+  Future<void> disconnectSpotify() async => _post('/api/spotify/logout');
+  Future<Map<String, dynamic>> playOnSpotify({String? uri, List<String>? uris, String? deviceId}) =>
+      _put('/api/spotify/play', {
+        if (uri != null) 'uri': uri,
+        if (uris != null) 'uris': uris,
+        if (deviceId != null) 'deviceId': deviceId,
+      });
+  Future<void> pauseSpotify() async => _post('/api/spotify/pause');
+  Future<Map<String, dynamic>> cleanupFillerTracks() => _post('/api/spotify/cleanup-filler');
 }
