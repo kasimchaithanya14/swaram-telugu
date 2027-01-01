@@ -21,12 +21,12 @@ class _RadioScreenState extends State<RadioScreen> {
   String? _activeLabel;
 
   final _presets = const [
-    ('genre', 'Telugu Melody Classics', 'మెలోడీ క్లాసిక్స్', Color(0xFF9B36B5)),
-    ('singer', 'S. P. Balasubrahmanyam', 'ఎస్పీ బాలు రేడియో', Color(0xFFE86A33)),
-    ('director', 'M. M. Keeravani', 'కీరవాణి రాగాలు', Color(0xFF9D0208)),
-    ('director', 'Devi Sri Prasad', 'డీఎస్పీ మాస్ రేడియో', Color(0xFFF26419)),
-    ('genre', 'Annamacharya Devotional', 'అన్నమయ్య భక్తి గీతాలు', Color(0xFFE09F3E)),
-    ('movie', 'Sita Ramam', 'సీతా రామం మూడ్', Color(0xFFC02942)),
+    ('genre', 'Telugu Melody Classics', 'Timeless vocal melodies', Color(0xFF9B36B5)),
+    ('singer', 'S. P. Balasubrahmanyam', 'Golden era playback', Color(0xFFE86A33)),
+    ('director', 'M. M. Keeravani', 'Cinematic orchestral hits', Color(0xFF9D0208)),
+    ('director', 'Devi Sri Prasad', 'High-energy mass beats', Color(0xFFF26419)),
+    ('genre', 'Annamacharya Devotional', 'Classical devotional', Color(0xFFE09F3E)),
+    ('movie', 'Sita Ramam', 'Romantic soundtrack mood', Color(0xFFC02942)),
   ];
 
   Future<void> _startRadio(String type, String value) async {
@@ -64,7 +64,7 @@ class _RadioScreenState extends State<RadioScreen> {
           padding: const EdgeInsets.fromLTRB(18, 14, 18, 170),
           children: [
             Text('Personal Radio', style: Theme.of(context).textTheme.headlineLarge),
-            Text('వ్యక్తిగత తెలుగు రేడియో • నిరంతర సంగీతం', style: RaagaTheme.telugu(size: 12, color: RaagaColors.amberGlow)),
+            Text('Continuous Telugu music tailored to your seed', style: Theme.of(context).textTheme.bodySmall?.copyWith(color: RaagaColors.amberGlow)),
             const SizedBox(height: 16),
             Container(
               padding: const EdgeInsets.all(16),
@@ -161,7 +161,7 @@ class _RadioScreenState extends State<RadioScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(title, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 13)),
-                            Text(te, maxLines: 1, style: RaagaTheme.telugu(size: 10.5, color: Colors.white70)),
+                            Text(te, maxLines: 1, style: const TextStyle(fontSize: 10.5, color: Colors.white70)),
                           ],
                         ),
                       ],

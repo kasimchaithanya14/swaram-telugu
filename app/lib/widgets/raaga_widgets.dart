@@ -221,16 +221,6 @@ class RaagaSongCard extends StatelessWidget {
                 ),
               ],
             ),
-            if (song.titleTelugu != null && song.titleTelugu!.isNotEmpty)
-              Text(
-                song.titleTelugu!,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: RaagaTheme.telugu(
-                  size: 11.5,
-                  color: RaagaColors.amberGlow,
-                ),
-              ),
             const SizedBox(height: 2),
             Text(
               song.subtitleDisplay,
@@ -307,16 +297,6 @@ class RaagaTrackTile extends StatelessWidget {
                         PlaybackBadge(song: song),
                       ],
                     ),
-                    if (song.titleTelugu != null && song.titleTelugu!.isNotEmpty)
-                      Text(
-                        song.titleTelugu!,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: RaagaTheme.telugu(
-                          size: 11.5,
-                          color: isDark ? RaagaColors.amberGlow : RaagaColors.lightAccent,
-                        ),
-                      ),
                     Text(
                       song.subtitleDisplay,
                       maxLines: 1,

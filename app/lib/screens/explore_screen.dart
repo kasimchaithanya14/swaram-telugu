@@ -69,7 +69,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text('Explore', style: Theme.of(context).textTheme.headlineLarge),
-                        Text('అన్వేషణ • మూడ్స్, దశాబ్దాలు & కలెక్షన్స్', style: RaagaTheme.telugu(size: 12, color: RaagaColors.amberGlow)),
+                        Text('Moods, Decades & Curated Collections', style: Theme.of(context).textTheme.bodySmall?.copyWith(color: RaagaColors.amberGlow)),
                       ],
                     ),
                   ),
@@ -158,13 +158,12 @@ class _ExploreScreenState extends State<ExploreScreen> {
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800, color: Colors.white, height: 1.15),
                           ),
-                          if (cat['titleTelugu'] != null)
-                            Text(
-                              cat['titleTelugu'].toString(),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: RaagaTheme.telugu(size: 10.5, color: Colors.white70),
-                            ),
+                          const SizedBox(height: 3),
+                          Text(
+                            (cat['categoryType']?.toString() ?? 'collection').toUpperCase(),
+                            maxLines: 1,
+                            style: const TextStyle(fontSize: 9.5, letterSpacing: 1.0, color: Colors.white70, fontWeight: FontWeight.w600),
+                          ),
                         ],
                       ),
                     ),
@@ -172,7 +171,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                 },
               ),
             ),
-            const SectionHeader(title: 'Catalog Tracks', titleTelugu: 'అందుబాటులో ఉన్న పాటలు'),
+            const SectionHeader(title: 'Catalog Tracks'),
             if (_loading)
               const Padding(
                 padding: EdgeInsets.all(32),

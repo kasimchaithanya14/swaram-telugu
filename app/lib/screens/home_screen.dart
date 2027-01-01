@@ -44,25 +44,25 @@ class HomeScreen extends StatelessWidget {
               SliverToBoxAdapter(child: _buildWelcomeHero(context, state)),
             if (state.recentlyPlayed.isNotEmpty) ...[
               const SliverToBoxAdapter(
-                child: SectionHeader(title: 'Recently Played', titleTelugu: 'ఇటీవల విన్నవి'),
+                child: SectionHeader(title: 'Recently Played'),
               ),
               SliverToBoxAdapter(child: _buildSongCarousel(context, state, state.recentlyPlayed)),
             ],
             if (state.recommended.isNotEmpty) ...[
               const SliverToBoxAdapter(
-                child: SectionHeader(title: 'Recommended For You', titleTelugu: 'మీ కోసం ప్రత్యేకంగా'),
+                child: SectionHeader(title: 'Recommended For You'),
               ),
               SliverToBoxAdapter(child: _buildSongCarousel(context, state, state.recommended)),
             ],
             if (state.topSingers.isNotEmpty) ...[
               const SliverToBoxAdapter(
-                child: SectionHeader(title: 'Top Telugu Singers', titleTelugu: 'ప్రముఖ తెలుగు గాయకులు'),
+                child: SectionHeader(title: 'Top Telugu Singers'),
               ),
               SliverToBoxAdapter(child: _buildArtistStrip(context, state.topSingers, RaagaColors.amethyst)),
             ],
             if (state.musicDirectors.isNotEmpty) ...[
               const SliverToBoxAdapter(
-                child: SectionHeader(title: 'Popular Music Directors', titleTelugu: 'ప్రముఖ సంగీత దర్శకులు'),
+                child: SectionHeader(title: 'Popular Music Directors'),
               ),
               SliverToBoxAdapter(child: _buildArtistStrip(context, state.musicDirectors, RaagaColors.saffron)),
             ],
@@ -79,7 +79,6 @@ class HomeScreen extends StatelessWidget {
                     children: [
                       SectionHeader(
                         title: section.title,
-                        titleTelugu: section.titleTelugu,
                         onSeeAll: onOpenExplore,
                       ),
                       if (section.songs.isNotEmpty)
@@ -120,7 +119,7 @@ class HomeScreen extends StatelessWidget {
                         ),
                   ),
                   Text(
-                    '${_greeting()} • తెలుగు సంగీతం',
+                    '${_greeting()} • Personal Telugu Music',
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(color: RaagaColors.amberGlow),
                   ),
                 ],
@@ -220,8 +219,8 @@ class HomeScreen extends StatelessWidget {
           Text('Your Personal\nTelugu Cinema Stage', style: Theme.of(context).textTheme.headlineLarge),
           const SizedBox(height: 6),
           Text(
-            'మీ స్వంత తెలుగు సంగీత వేదిక',
-            style: RaagaTheme.telugu(size: 14, color: RaagaColors.amberGlow),
+            'Stream, discover & organize your favorite Telugu soundtracks',
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: RaagaColors.amberGlow),
           ),
           const SizedBox(height: 16),
           Wrap(

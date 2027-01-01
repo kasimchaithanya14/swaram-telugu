@@ -184,7 +184,7 @@ class RaagaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
       id: song.id,
       title: song.title,
       artist: song.singersDisplay,
-      album: song.movieName ?? song.albumName ?? 'RAAGA',
+      album: song.movieName ?? song.albumName ?? 'SWARAM',
       duration: song.durationMs > 0 ? Duration(milliseconds: song.durationMs) : null,
       artUri: song.artworkUrl != null && song.artworkUrl!.isNotEmpty
           ? Uri.tryParse(song.artworkUrl!)

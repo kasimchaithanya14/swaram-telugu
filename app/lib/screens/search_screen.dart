@@ -105,7 +105,7 @@ class _SearchScreenState extends State<SearchScreen> {
                 textInputAction: TextInputAction.search,
                 onSubmitted: _runSearch,
                 decoration: InputDecoration(
-                  hintText: 'Search "Butta Bomma", "బుట్ట బొమ్మ", singer, movie...',
+                  hintText: 'Search song, movie, singer, director, album...',
                   prefixIcon: const Icon(Icons.search_rounded, color: RaagaColors.saffron),
                   suffixIcon: IconButton(
                     icon: const Icon(Icons.arrow_forward_rounded),

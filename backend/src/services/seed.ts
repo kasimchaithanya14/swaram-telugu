@@ -43,7 +43,7 @@ export const FEATURED_ARTISTS = [
 export const DEFAULT_SETTINGS: Record<string, unknown> = {
   appName: config.appName,
   themeMode: 'dark',
-  language: 'both',
+  language: 'en',
   audioQuality: 'high',
   downloadQuality: 'high',
   gaplessPlayback: true,
@@ -51,7 +51,7 @@ export const DEFAULT_SETTINGS: Record<string, unknown> = {
   autoResumePlayback: true,
   streamOnMobileData: true,
   downloadOnlyOnWifi: false,
-  showTeluguTransliteration: true,
+  showTeluguTransliteration: false,
 };
 
 export function seedDatabase(): string {
@@ -61,18 +61,28 @@ export function seedDatabase(): string {
   // 1. Sync provider adapters
   providerRegistry.syncProvidersToDb();
 
-  // 2. Ensure single personal owner account exists
+  // 2. Ensure single personal owner account exists (migrates username if renamed in .env)
   let owner = db
     .prepare(`SELECT id FROM users WHERE username = ?`)
     .get(config.ownerUsername) as { id: string } | undefined;
 
   if (!owner) {
-    const ownerId = 'owner_raaga_001';
-    db.prepare(
-      `INSERT INTO users (id, username, display_name, password_hash, role, preferred_lang, created_at, updated_at)
-       VALUES (?, ?, ?, ?, 'admin', 'both', ?, ?)`
-    ).run(ownerId, config.ownerUsername, config.ownerDisplayName, hashPassword(config.ownerPassword), now, now);
-    owner = { id: ownerId };
+    const existingPrimary = db
+      .prepare(`SELECT id FROM users ORDER BY created_at ASC LIMIT 1`)
+      .get() as { id: string } | undefined;
+    if (existingPrimary) {
+      db.prepare(
+        `UPDATE users SET username = ?, display_name = ?, preferred_lang = 'en', updated_at = ? WHERE id = ?`
+      ).run(config.ownerUsername, config.ownerDisplayName, now, existingPrimary.id);
+      owner = existingPrimary;
+    } else {
+      const ownerId = 'owner_swaram_001';
+      db.prepare(
+        `INSERT INTO users (id, username, display_name, password_hash, role, preferred_lang, created_at, updated_at)
+         VALUES (?, ?, ?, ?, 'admin', 'en', ?, ?)`
+      ).run(ownerId, config.ownerUsername, config.ownerDisplayName, hashPassword(config.ownerPassword), now, now);
+      owner = { id: ownerId };
+    }
   }
 
   // 3. Ensure automatic playlists exist
@@ -119,7 +129,7 @@ export function seedDatabase(): string {
     artistStmt.run(id, a.name, a.nameTe, key, JSON.stringify(a.roles), a.bio, a.score, now, now);
   }
 
-  // 6. Seed default settings if absent
+  // 6. Seed default settings if absent and keep brand/display language updated
   const setStmt = db.prepare(`
     INSERT INTO app_settings (user_id, key, value_json, updated_at)
     VALUES (?, ?, ?, ?)
@@ -128,6 +138,16 @@ export function seedDatabase(): string {
   for (const [k, v] of Object.entries(DEFAULT_SETTINGS)) {
     setStmt.run(owner.id, k, JSON.stringify(v), now);
   }
+  db.prepare(`UPDATE app_settings SET value_json = ?, updated_at = ? WHERE user_id = ? AND key = 'appName' AND value_json = '"RAAGA"'`)
+    .run(JSON.stringify(config.appName), now, owner.id);
+  db.prepare(`UPDATE app_settings SET value_json = '"en"', updated_at = ? WHERE user_id = ? AND key = 'language'`)
+    .run(now, owner.id);
+  db.prepare(`UPDATE app_settings SET value_json = 'false', updated_at = ? WHERE user_id = ? AND key = 'showTeluguTransliteration'`)
+    .run(now, owner.id);
+  db.prepare(`UPDATE playlists SET description = 'Tracks you loved in SWARAM', updated_at = ? WHERE user_id = ? AND auto_key = 'favorites'`)
+    .run(now, owner.id);
+  db.prepare(`UPDATE users SET display_name = ?, preferred_lang = 'en', updated_at = ? WHERE id = ? AND display_name = 'RAAGA Listener'`)
+    .run(config.ownerDisplayName, now, owner.id);
 
   return owner.id;
 }

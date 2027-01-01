@@ -80,8 +80,6 @@ class _ArtistScreenState extends State<ArtistScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(widget.artistName, style: Theme.of(context).textTheme.headlineMedium),
-                              if (_artist?['nameTelugu'] != null)
-                                Text(_artist!['nameTelugu'].toString(), style: RaagaTheme.telugu(size: 13, color: RaagaColors.amberGlow)),
                               if (_artist?['biography'] != null) ...[
                                 const SizedBox(height: 6),
                                 Text(_artist!['biography'].toString(), style: Theme.of(context).textTheme.bodySmall),

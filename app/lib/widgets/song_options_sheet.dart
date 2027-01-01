@@ -45,8 +45,6 @@ Future<void> showSongOptionsSheet(BuildContext context, Song song) async {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(song.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: Theme.of(ctx).textTheme.titleMedium),
-                    if (song.titleTelugu != null && song.titleTelugu!.isNotEmpty)
-                      Text(song.titleTelugu!, style: RaagaTheme.telugu(size: 12, color: RaagaColors.amberGlow)),
                     Text(song.subtitleDisplay, maxLines: 1, overflow: TextOverflow.ellipsis, style: Theme.of(ctx).textTheme.bodySmall),
                     const SizedBox(height: 4),
                     PlaybackBadge(song: song),

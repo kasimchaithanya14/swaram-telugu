@@ -10,7 +10,6 @@ const router = Router();
 
 const TRENDING_SEARCHES = [
   'Butta Bomma',
-  'బుట్ట బొమ్మ',
   'Naatu Naatu',
   'Samajavaragamana',
   'Srivalli',
@@ -21,6 +20,7 @@ const TRENDING_SEARCHES = [
   'Ilaiyaraaja Telugu',
   'Devi Sri Prasad',
   'MM Keeravani',
+  'Ala Vaikunthapurramuloo',
 ];
 
 router.get('/', async (req, res) => {

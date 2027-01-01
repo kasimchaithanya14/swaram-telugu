@@ -28,7 +28,7 @@ class LibraryScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text('My Music', style: Theme.of(context).textTheme.headlineLarge),
-                      Text('నా సంగీత సేకరణ', style: RaagaTheme.telugu(size: 12, color: RaagaColors.amberGlow)),
+                      Text('Your playlists, likes & offline downloads', style: Theme.of(context).textTheme.bodySmall?.copyWith(color: RaagaColors.amberGlow)),
                     ],
                   ),
                 ),

@@ -17,7 +17,7 @@ class AppState extends ChangeNotifier {
 
   String appName = AppConfig.defaultAppName;
   ThemeMode themeMode = ThemeMode.dark;
-  String language = 'both';
+  String language = 'en';
   bool isOffline = false;
   bool isLoadingHome = false;
   bool isBackendConnected = false;

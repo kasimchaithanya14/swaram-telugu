@@ -62,7 +62,7 @@ class _LyricsScreenState extends State<LyricsScreen> {
                           const SizedBox(height: 8),
                           Text(
                             _payload?.notice ??
-                                'Authorized lyrics are not available for this track. RAAGA never scrapes copyrighted lyrics.',
+                                'Authorized lyrics are not available for this track. SWARAM never scrapes copyrighted lyrics.',
                             textAlign: TextAlign.center,
                             style: Theme.of(context).textTheme.bodyMedium,
                           ),

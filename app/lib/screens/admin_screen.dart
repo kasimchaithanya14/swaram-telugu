@@ -16,7 +16,7 @@ class AdminScreen extends StatefulWidget {
 }
 
 class _AdminScreenState extends State<AdminScreen> {
-  final _userCtrl = TextEditingController(text: 'raaga_owner');
+  final _userCtrl = TextEditingController(text: 'swaram_owner');
   final _passCtrl = TextEditingController();
 
   final _titleCtrl = TextEditingController();
@@ -94,7 +94,7 @@ class _AdminScreenState extends State<AdminScreen> {
       if (mounted) {
         final messenger = ScaffoldMessenger.of(context);
         await context.read<AppState>().loadHome();
-        messenger.showSnackBar(const SnackBar(content: Text('Track added to RAAGA library')));
+        messenger.showSnackBar(const SnackBar(content: Text('Track added to SWARAM library')));
       }
     } catch (e) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Upload error: $e')));
@@ -176,9 +176,7 @@ class _AdminScreenState extends State<AdminScreen> {
               children: [
                 Text('Add Authorized Song / Upload', style: Theme.of(context).textTheme.titleMedium),
                 const SizedBox(height: 12),
-                TextField(controller: _titleCtrl, decoration: const InputDecoration(labelText: 'Song Title (English) *')),
-                const SizedBox(height: 8),
-                TextField(controller: _titleTeCtrl, decoration: const InputDecoration(labelText: 'Song Title (Telugu Unicode)')),
+                TextField(controller: _titleCtrl, decoration: const InputDecoration(labelText: 'Song Title *')),
                 const SizedBox(height: 8),
                 TextField(controller: _movieCtrl, decoration: const InputDecoration(labelText: 'Movie / Album Name')),
                 const SizedBox(height: 8),
@@ -190,7 +188,7 @@ class _AdminScreenState extends State<AdminScreen> {
                 const SizedBox(height: 8),
                 TextField(controller: _artworkCtrl, decoration: const InputDecoration(labelText: 'Artwork URL (optional)')),
                 const SizedBox(height: 8),
-                TextField(controller: _lyricsTeCtrl, maxLines: 3, decoration: const InputDecoration(labelText: 'Authorized Telugu Lyrics (optional)')),
+                TextField(controller: _lyricsTeCtrl, maxLines: 3, decoration: const InputDecoration(labelText: 'Authorized Lyrics (optional)')),
                 const SizedBox(height: 10),
                 if (!kIsWeb)
                   Row(

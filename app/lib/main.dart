@@ -35,7 +35,7 @@ Future<void> main() async {
       ),
       config: const AudioServiceConfig(
         androidNotificationChannelId: 'com.raaga.music.playback',
-        androidNotificationChannelName: 'RAAGA Playback',
+        androidNotificationChannelName: 'SWARAM Playback',
         androidNotificationOngoing: true,
         androidStopForegroundOnPause: true,
       ),

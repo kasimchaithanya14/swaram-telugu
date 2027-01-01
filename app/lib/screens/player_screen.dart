@@ -126,13 +126,6 @@ class _PlayerScreenState extends State<PlayerScreen> {
                                 overflow: TextOverflow.ellipsis,
                                 style: Theme.of(context).textTheme.headlineMedium?.copyWith(color: Colors.white),
                               ),
-                              if (song.titleTelugu != null && song.titleTelugu!.isNotEmpty)
-                                Text(
-                                  song.titleTelugu!,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: RaagaTheme.telugu(size: 14, color: RaagaColors.amberGlow),
-                                ),
                               const SizedBox(height: 2),
                               Text(
                                 song.subtitleDisplay,

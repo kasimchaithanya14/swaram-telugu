@@ -5,11 +5,11 @@ import 'package:flutter/foundation.dart';
 class AppConfig {
   static const String defaultAppName = String.fromEnvironment(
     'RAAGA_APP_NAME',
-    defaultValue: 'RAAGA',
+    defaultValue: 'SWARAM',
   );
 
   static const String tagline = 'Cinema • Melody • Soul';
-  static const String teluguTagline = 'రాగ • తెలుగు సంగీత ప్రయాణం';
+  static const String teluguTagline = 'Your Personal Telugu Music Stage';
 
   /// Override at build/run time with:
   ///   --dart-define=RAAGA_API_URL=http://192.168.1.10:4000

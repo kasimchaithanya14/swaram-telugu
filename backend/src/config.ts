@@ -6,12 +6,12 @@ dotenv.config();
 const rootDir = path.resolve(__dirname, '..');
 
 export const config = {
-  appName: process.env.APP_NAME || 'RAAGA',
+  appName: process.env.APP_NAME || 'SWARAM',
   port: Number(process.env.PORT || 4000),
   host: process.env.HOST || '0.0.0.0',
   publicBaseUrl: (process.env.PUBLIC_BASE_URL || `http://localhost:${process.env.PORT || 4000}`).replace(/\/+$/, ''),
-  ownerUsername: process.env.OWNER_USERNAME || 'raaga_owner',
-  ownerDisplayName: process.env.OWNER_DISPLAY_NAME || 'RAAGA Listener',
+  ownerUsername: process.env.OWNER_USERNAME || 'swaram_owner',
+  ownerDisplayName: process.env.OWNER_DISPLAY_NAME || 'SWARAM Listener',
   ownerPassword: process.env.OWNER_PASSWORD || 'raaga-personal-2027',
   tokenSecret: process.env.TOKEN_SECRET || 'raaga-dev-secret-change-in-production-2027',
   sqliteDbPath: path.resolve(rootDir, process.env.SQLITE_DB_PATH || './data/raaga.db'),

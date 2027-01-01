@@ -93,12 +93,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ListTile(
                     title: const Text('Display Language'),
                     trailing: DropdownButton<String>(
-                      value: state.language,
+                      value: 'en',
                       underline: const SizedBox.shrink(),
                       items: const [
-                        DropdownMenuItem(value: 'both', child: Text('English + తెలుగు')),
                         DropdownMenuItem(value: 'en', child: Text('English')),
-                        DropdownMenuItem(value: 'te', child: Text('తెలుగు')),
                       ],
                       onChanged: (v) {
                         if (v != null) state.updateSetting('language', v);
