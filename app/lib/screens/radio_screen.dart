@@ -51,6 +51,7 @@ class _RadioScreenState extends State<RadioScreen> with SingleTickerProviderStat
 
   Future<void> _loadStationsAndPresets() async {
     setState(() => _loading = true);
+    final api = context.read<AppState>().api;
     try {
       final prefs = await SharedPreferences.getInstance();
       final rawPresets = prefs.getString(_presetsKey);
@@ -59,7 +60,7 @@ class _RadioScreenState extends State<RadioScreen> with SingleTickerProviderStat
         if (decoded.length == 6) _presetIds = decoded;
       }
 
-      final list = await context.read<AppState>().api.getLiveRadioStations();
+      final list = await api.getLiveRadioStations();
       if (!mounted) return;
       setState(() {
         _stations = list;
@@ -519,7 +520,7 @@ class _RadioScreenState extends State<RadioScreen> with SingleTickerProviderStat
                             child: Center(
                               child: Text(
                                 _freqFor(i),
-                                style: TextStyle(
+                                style: const TextStyle(
                                   fontWeight: FontWeight.w900,
                                   fontSize: 13,
                                   color: RaagaColors.midnight,

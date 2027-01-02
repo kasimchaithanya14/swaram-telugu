@@ -113,9 +113,29 @@ class _SearchScreenState extends State<SearchScreen> {
                 decoration: InputDecoration(
                   hintText: 'Search song, movie, singer, director, album...',
                   prefixIcon: const Icon(Icons.search_rounded, color: RaagaColors.saffron),
-                  suffixIcon: IconButton(
-                    icon: const Icon(Icons.arrow_forward_rounded),
-                    onPressed: () => _runSearch(_controller.text),
+                  suffixIcon: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (_controller.text.isNotEmpty)
+                        IconButton(
+                          tooltip: 'Clear search',
+                          icon: const Icon(Icons.close_rounded, size: 18),
+                          onPressed: () {
+                            _controller.clear();
+                            setState(() {
+                              _hasSearched = false;
+                              _results = [];
+                              _breakdown = {};
+                              _translitNote = null;
+                            });
+                          },
+                        ),
+                      IconButton(
+                        tooltip: 'Search',
+                        icon: const Icon(Icons.arrow_forward_rounded),
+                        onPressed: () => _runSearch(_controller.text),
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -209,7 +229,9 @@ class _SearchScreenState extends State<SearchScreen> {
                                       if (!context.mounted) return;
                                       await Navigator.push(
                                         context,
-                                        MaterialPageRoute(builder: (_) => YouTubeEmbedScreen(song: song)),
+                                        MaterialPageRoute(
+                                          builder: (_) => YouTubeEmbedScreen(song: song, queue: _results),
+                                        ),
                                       );
                                     } else if (song.officialUrl != null) {
                                       await launchUrl(Uri.parse(song.officialUrl!), mode: LaunchMode.externalApplication);

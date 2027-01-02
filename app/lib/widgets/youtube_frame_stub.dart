@@ -23,10 +23,10 @@ Widget buildOfficialYouTubeFrame({
       children: [
         const Icon(Icons.play_circle_fill_rounded, size: 64, color: RaagaColors.saffron),
         const SizedBox(height: 12),
-        Text(
+        const Text(
           'Official YouTube Full-Song Player',
           textAlign: TextAlign.center,
-          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: RaagaColors.ivory),
+          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: RaagaColors.ivory),
         ),
         const SizedBox(height: 14),
         ElevatedButton.icon(

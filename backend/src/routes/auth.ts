@@ -1,11 +1,13 @@
 import { Router } from 'express';
 import { getDb, nowIso } from '../db/database';
 import { requireAuth, signToken, verifyPassword } from '../middleware/auth';
+import { createRateLimiter } from '../middleware/security';
 
 const router = Router();
+const loginLimiter = createRateLimiter(15 * 60_000, 15);
 
-// Personal single-owner login (no public registration endpoint)
-router.post('/login', (req, res) => {
+// Personal single-owner login (no public registration endpoint, rate-limited against brute force)
+router.post('/login', loginLimiter, (req, res) => {
   const username = String(req.body?.username || '').trim();
   const password = String(req.body?.password || '');
   if (!username || !password) {

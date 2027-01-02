@@ -28,7 +28,9 @@ Future<void> playOrEmbedSong(
   if (!context.mounted) return;
   await Navigator.push(
     context,
-    MaterialPageRoute(builder: (_) => YouTubeEmbedScreen(song: song)),
+    MaterialPageRoute(
+      builder: (_) => YouTubeEmbedScreen(song: song, queue: queue),
+    ),
   );
 }
 

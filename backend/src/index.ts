@@ -3,8 +3,9 @@ import path from 'node:path';
 import cors from 'cors';
 import express from 'express';
 import { config } from './config';
-import { initDatabase } from './db/database';
+import { closeDatabase, initDatabase } from './db/database';
 import { errorHandler, notFoundHandler } from './middleware/error';
+import { securityHeaders } from './middleware/security';
 import adminRouter from './routes/admin';
 import authRouter from './routes/auth';
 import discoverRouter from './routes/discover';
@@ -19,12 +20,22 @@ import { seedDatabase } from './services/seed';
 
 export function createApp() {
   const app = express();
+  app.disable('x-powered-by');
+  app.use(securityHeaders);
   app.use(cors());
   app.use(express.json({ limit: '5mb' }));
   app.use(express.urlencoded({ extended: true }));
 
-  // Serve uploaded audio and artwork safely (multer generates UUID filenames)
-  app.use('/uploads', express.static(config.uploadDir, { fallthrough: true }));
+  // Serve uploaded audio and artwork safely with strong cache headers & Range seeking
+  app.use(
+    '/uploads',
+    express.static(config.uploadDir, {
+      fallthrough: true,
+      maxAge: '7d',
+      acceptRanges: true,
+      etag: true,
+    })
+  );
 
   app.get('/health', (_req, res) => {
     res.json({
@@ -82,10 +93,27 @@ if (require.main === module) {
   initDatabase();
   seedDatabase();
   const app = createApp();
-  app.listen(config.port, config.host, () => {
+  const server = app.listen(config.port, config.host, () => {
     console.log(`\n🎵 ${config.appName} API Server running at ${config.publicBaseUrl}`);
     console.log(`   SQLite DB : ${config.sqliteDbPath}`);
     console.log(`   Uploads   : ${config.uploadDir}`);
     console.log(`   Owner User: ${config.ownerUsername}`);
+    if (config.tokenSecret.includes('dev-secret')) {
+      console.warn('   ⚠️  Security: TOKEN_SECRET uses a default dev value. Set a strong secret in backend/.env before public deployment.');
+    }
+    if (config.ownerPassword === 'raaga-personal-2027') {
+      console.warn('   ⚠️  Security: OWNER_PASSWORD uses the default value. Change it in backend/.env.');
+    }
   });
+
+  // Graceful shutdown flushes SQLite WAL cleanly
+  const shutdown = (signal: string) => {
+    console.log(`\nReceived ${signal}. Closing ${config.appName} cleanly...`);
+    server.close(() => {
+      closeDatabase();
+      process.exit(0);
+    });
+  };
+  process.on('SIGINT', () => shutdown('SIGINT'));
+  process.on('SIGTERM', () => shutdown('SIGTERM'));
 }

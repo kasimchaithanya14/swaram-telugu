@@ -262,6 +262,49 @@ describe('RAAGA API Server End-to-End', () => {
     assert.equal(cleanup.internetArchiveDisabled, true);
   });
 
+  it('Applies security headers and hides x-powered-by', async () => {
+    const res = await fetch(`${baseUrl}/health`);
+    assert.equal(res.headers.get('x-content-type-options'), 'nosniff');
+    assert.equal(res.headers.get('x-frame-options'), 'SAMEORIGIN');
+    assert.equal(res.headers.get('referrer-policy'), 'strict-origin-when-cross-origin');
+    assert.equal(res.headers.get('x-powered-by'), null);
+  });
+
+  it('Escapes reflected HTML on Spotify callback error parameter', async () => {
+    const res = await fetch(`${baseUrl}/api/spotify/callback?error=${encodeURIComponent('<script>alert(1)</script>')}`);
+    assert.equal(res.status, 400);
+    const body = await res.text();
+    assert.ok(!body.includes('<script>'));
+    assert.ok(body.includes('&lt;script&gt;'));
+  });
+
+  it('Rejects unsafe javascript: URLs in admin song creation', async () => {
+    const res = await fetch(`${baseUrl}/api/admin/songs`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${adminToken}`,
+      },
+      body: JSON.stringify({
+        title: 'Unsafe URL Test',
+        streamUrl: 'javascript:alert(1)',
+      }),
+    });
+    assert.equal(res.status, 400);
+  });
+
+  it('Rejects system directories on admin bulk folder import', async () => {
+    const res = await fetch(`${baseUrl}/api/admin/import-folder`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${adminToken}`,
+      },
+      body: JSON.stringify({ folderPath: 'C:\\Windows\\System32' }),
+    });
+    assert.equal(res.status, 400);
+  });
+
   it('Updates and backs up settings including very_high quality', async () => {
     const putRes = await fetch(`${baseUrl}/api/settings`, {
       method: 'PUT',

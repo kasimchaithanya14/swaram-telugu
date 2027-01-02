@@ -37,6 +37,7 @@ class HomeScreen extends StatelessWidget {
           physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
             SliverToBoxAdapter(child: _buildHeader(context, state)),
+            SliverToBoxAdapter(child: _buildQuickVibeChips(context)),
             if (state.isOffline || !state.isBackendConnected)
               SliverToBoxAdapter(child: _buildStatusBanner(context, state)),
             if (state.featuredSong != null)
@@ -152,6 +153,48 @@ class HomeScreen extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildQuickVibeChips(BuildContext context) {
+    final vibes = const [
+      ('Trending', 'latest telugu hit songs'),
+      ('Melody', 'telugu melody songs'),
+      ('Mass Beats', 'telugu mass dance songs'),
+      ('Romantic', 'romantic telugu love songs'),
+      ('90s Hits', '90s telugu melody songs'),
+      ('Devotional', 'telugu devotional songs'),
+      ('Soundtracks', 'baahubali sita ramam pushpa telugu'),
+    ];
+    return SizedBox(
+      height: 44,
+      child: ListView.separated(
+        padding: const EdgeInsets.fromLTRB(16, 2, 16, 8),
+        scrollDirection: Axis.horizontal,
+        itemCount: vibes.length,
+        separatorBuilder: (_, __) => const SizedBox(width: 8),
+        itemBuilder: (_, i) {
+          final (label, query) = vibes[i];
+          return ActionChip(
+            backgroundColor: i.isEven ? RaagaColors.obsidian : RaagaColors.saffron,
+            label: Text(
+              label,
+              style: TextStyle(
+                fontSize: 11.5,
+                fontWeight: FontWeight.w700,
+                color: i.isEven ? RaagaColors.amberGlow : RaagaColors.midnight,
+              ),
+            ),
+            side: BorderSide(
+              color: i.isEven ? RaagaColors.amberGlow.withValues(alpha: 0.35) : Colors.transparent,
+            ),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => SearchScreen(initialQuery: query)),
+            ),
+          );
+        },
       ),
     );
   }
@@ -455,7 +498,7 @@ class HomeScreen extends StatelessWidget {
       if (!context.mounted) return;
       await Navigator.push(
         context,
-        MaterialPageRoute(builder: (_) => YouTubeEmbedScreen(song: song)),
+        MaterialPageRoute(builder: (_) => YouTubeEmbedScreen(song: song, queue: queue)),
       );
     } else if (song.officialUrl != null && song.officialUrl!.isNotEmpty) {
       await launchUrl(Uri.parse(song.officialUrl!), mode: LaunchMode.externalApplication);

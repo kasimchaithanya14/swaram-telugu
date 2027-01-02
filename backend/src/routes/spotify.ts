@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import { Router } from 'express';
 import { config } from '../config';
 import { getDb, nowIso } from '../db/database';
+import { escapeHtml } from '../middleware/security';
 import {
   clearSpotifyAuth,
   getStoredSpotifyAuth,
@@ -82,7 +83,7 @@ router.get('/callback', async (req, res) => {
   const err = String(req.query.error || '');
 
   if (err) {
-    res.status(400).send(`<h2>Spotify connection cancelled: ${err}</h2><p><a href="/">Back to SWARAA</a></p>`);
+    res.status(400).send(`<h2>Spotify connection cancelled: ${escapeHtml(err)}</h2><p><a href="/">Back to SWARAA</a></p>`);
     return;
   }
   if (!code || !pendingStates.has(state)) {
@@ -118,7 +119,7 @@ router.get('/callback', async (req, res) => {
 
     if (!tokenRes.ok) {
       const txt = await tokenRes.text();
-      res.status(502).send(`<h2>Spotify token exchange failed</h2><pre>${txt}</pre><a href="/">Back to SWARAA</a>`);
+      res.status(502).send(`<h2>Spotify token exchange failed</h2><pre>${escapeHtml(txt)}</pre><a href="/">Back to SWARAA</a>`);
       return;
     }
 
@@ -151,7 +152,7 @@ router.get('/callback', async (req, res) => {
     // Redirect cleanly back to SWARAA
     res.redirect(`${config.publicBaseUrl}/?spotify=connected`);
   } catch (e) {
-    res.status(500).send(`<h2>Spotify connection error</h2><pre>${String(e)}</pre><a href="/">Back to SWARAA</a>`);
+    res.status(500).send(`<h2>Spotify connection error</h2><pre>${escapeHtml(String(e))}</pre><a href="/">Back to SWARAA</a>`);
   }
 });
 

@@ -6,6 +6,7 @@ import multer from 'multer';
 import { config } from '../config';
 import { getDb, nowIso } from '../db/database';
 import { requireAdmin } from '../middleware/auth';
+import { isSafeHttpUrl } from '../middleware/security';
 import { mapDbSongToProviderSong } from '../providers/adminLocal';
 import { fetchWithTimeout } from '../providers/types';
 import { buildDedupKey } from '../services/dedup';
@@ -67,6 +68,14 @@ router.post(
     const title = String(req.body?.title || '').trim();
     if (!title) {
       res.status(400).json({ error: 'Song title is required' });
+      return;
+    }
+    if (!audioFile && !isSafeHttpUrl(req.body?.streamUrl)) {
+      res.status(400).json({ error: 'Invalid stream URL. Only http:// and https:// URLs are permitted.' });
+      return;
+    }
+    if (!artFile && !isSafeHttpUrl(req.body?.artworkUrl)) {
+      res.status(400).json({ error: 'Invalid artwork URL. Only http:// and https:// URLs are permitted.' });
       return;
     }
 
@@ -245,9 +254,16 @@ router.patch('/providers/:id', (req, res) => {
  * from a specified server folder directly into SWARAA as full-length playable tracks.
  */
 router.post('/import-folder', (req, res) => {
-  const folderPath = String(req.body?.folderPath || '').trim();
-  if (!folderPath || !fs.existsSync(folderPath) || !fs.statSync(folderPath).isDirectory()) {
-    res.status(400).json({ error: 'Provide a valid existing folder path on the server machine.' });
+  const rawFolder = String(req.body?.folderPath || '').trim();
+  const folderPath = path.resolve(rawFolder);
+  const blockedPrefixes = ['c:\\windows', 'c:\\program files', 'c:\\program files (x86)', '/etc', '/bin', '/usr', '/system'];
+  if (
+    !rawFolder ||
+    blockedPrefixes.some((p) => folderPath.toLowerCase().startsWith(p)) ||
+    !fs.existsSync(folderPath) ||
+    !fs.statSync(folderPath).isDirectory()
+  ) {
+    res.status(400).json({ error: 'Provide a valid non-system music folder path on the server machine.' });
     return;
   }
   const destDir = path.join(config.uploadDir, 'audio');

@@ -1,35 +1,39 @@
 import { Router } from 'express';
 import { config } from '../config';
+import { escapeHtml } from '../middleware/security';
 import { YouTubeMetadataProvider } from '../providers/youtube';
 
 const router = Router();
 const ytProvider = new YouTubeMetadataProvider();
 const VIDEO_ID_RE = /^[a-zA-Z0-9_-]{11}$/;
 
-function escapeHtml(raw: string): string {
-  return raw
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
+// In-memory TTL cache to preserve YouTube Data API daily quota (100 units per search!)
+const resolveCache = new Map<string, { at: number; payload: Record<string, unknown> }>();
+const CACHE_TTL_MS = 6 * 60 * 60_000; // 6 hours
 
 router.get('/status', (_req, res) => {
   res.json({
     configured: Boolean(config.youtubeApiKey),
     embedMode: 'official_iframe',
+    cachedResolves: resolveCache.size,
   });
 });
 
 /**
  * Resolves a song query (e.g., "Butta Bomma Ala Vaikunthapurramuloo") to an official
  * embeddable YouTube videoId for full-length playback inside SWARAA's official IFrame player.
+ * Uses a 6-hour in-memory cache so repeated taps never waste API quota.
  */
 router.get('/resolve', async (req, res) => {
   const q = String(req.query.q || '').trim();
   if (!q) {
     res.status(400).json({ error: 'Query parameter "q" is required.' });
+    return;
+  }
+  const cacheKey = q.toLowerCase();
+  const cached = resolveCache.get(cacheKey);
+  if (cached && Date.now() - cached.at < CACHE_TTL_MS) {
+    res.json({ ...cached.payload, cached: true });
     return;
   }
   if (!config.youtubeApiKey) {
@@ -45,7 +49,7 @@ router.get('/resolve', async (req, res) => {
     return;
   }
   const top = results[0];
-  res.json({
+  const payload = {
     videoId: top.externalId,
     title: top.title,
     channel: top.singers[0] || 'YouTube',
@@ -53,7 +57,9 @@ router.get('/resolve', async (req, res) => {
     officialUrl: top.officialUrl,
     embedUrl: `https://www.youtube.com/embed/${top.externalId}?autoplay=1&rel=0&modestbranding=1`,
     playerPageUrl: `${config.publicBaseUrl}/api/youtube/embed?v=${encodeURIComponent(top.externalId || '')}&title=${encodeURIComponent(top.title)}&artist=${encodeURIComponent(top.singers[0] || '')}`,
-  });
+  };
+  resolveCache.set(cacheKey, { at: Date.now(), payload });
+  res.json({ ...payload, cached: false });
 });
 
 /**
