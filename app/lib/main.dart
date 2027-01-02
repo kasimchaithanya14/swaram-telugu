@@ -116,14 +116,26 @@ class RaagaShell extends StatefulWidget {
 }
 
 class _RaagaShellState extends State<RaagaShell> {
-  int _index = 0;
+  final ValueNotifier<int> _tabIndex = ValueNotifier<int>(0);
+  final GlobalKey<NavigatorState> _innerNavKey = GlobalKey<NavigatorState>();
+
+  void _selectTab(int i) {
+    _innerNavKey.currentState?.popUntil((route) => route.isFirst);
+    _tabIndex.value = i;
+  }
+
+  @override
+  void dispose() {
+    _tabIndex.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final screens = [
       HomeScreen(
-        onOpenProfile: () => setState(() => _index = 4),
-        onOpenExplore: () => setState(() => _index = 1),
+        onOpenProfile: () => _selectTab(4),
+        onOpenExplore: () => _selectTab(1),
       ),
       const ExploreScreen(),
       const RadioScreen(),
@@ -169,49 +181,62 @@ class _RaagaShellState extends State<RaagaShell> {
         child: Scaffold(
           extendBody: true,
           body: Stack(
-        children: [
-          AnimatedSwitcher(
-            duration: const Duration(milliseconds: 260),
-            switchInCurve: Curves.easeOutCubic,
-            child: KeyedSubtree(
-              key: ValueKey(_index),
-              child: screens[_index],
-            ),
-          ),
-          // Floating Mini-Player + Original Floating Capsule Dock
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: SafeArea(
-              top: false,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  RaagaMiniPlayer(
-                    onExpand: () => Navigator.of(context).push(
-                      PageRouteBuilder(
-                        pageBuilder: (_, __, ___) => const PlayerScreen(),
-                        transitionsBuilder: (_, anim, __, child) => SlideTransition(
-                          position: Tween(begin: const Offset(0, 1), end: Offset.zero)
-                              .animate(CurvedAnimation(parent: anim, curve: Curves.easeOutCubic)),
-                          child: child,
-                        ),
+            children: [
+              // Nested Navigator keeps the Black & Light Yellow floating bottom dock
+              // permanently visible across EVERY screen (including sub-pages & player)!
+              Navigator(
+                key: _innerNavKey,
+                onGenerateRoute: (_) => MaterialPageRoute(
+                  builder: (_) => ValueListenableBuilder<int>(
+                    valueListenable: _tabIndex,
+                    builder: (_, activeIndex, __) => AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 240),
+                      switchInCurve: Curves.easeOutCubic,
+                      child: KeyedSubtree(
+                        key: ValueKey(activeIndex),
+                        child: screens[activeIndex],
                       ),
                     ),
                   ),
-                  RaagaFloatingDock(
-                    currentIndex: _index,
-                    onTap: (i) => setState(() => _index = i),
-                  ),
-                ],
+                ),
               ),
-            ),
+              // Persistent Floating Mini-Player + Black & Light Yellow Capsule Dock
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                child: SafeArea(
+                  top: false,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      RaagaMiniPlayer(
+                        onExpand: () => Navigator.of(context).push(
+                          PageRouteBuilder(
+                            pageBuilder: (_, __, ___) => const PlayerScreen(),
+                            transitionsBuilder: (_, anim, __, child) => SlideTransition(
+                              position: Tween(begin: const Offset(0, 1), end: Offset.zero)
+                                  .animate(CurvedAnimation(parent: anim, curve: Curves.easeOutCubic)),
+                              child: child,
+                            ),
+                          ),
+                        ),
+                      ),
+                      ValueListenableBuilder<int>(
+                        valueListenable: _tabIndex,
+                        builder: (_, activeIndex, __) => RaagaFloatingDock(
+                          currentIndex: activeIndex,
+                          onTap: _selectTab,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
-    ),
-    ),
     );
   }
 }

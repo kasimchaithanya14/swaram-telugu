@@ -25,15 +25,18 @@ class RaagaFloatingDock extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final compact = MediaQuery.of(context).size.width < 370;
-    return Padding(
-      padding: EdgeInsets.fromLTRB(compact ? 10 : 16, 0, compact ? 10 : 16, 12),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(30),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-          child: Container(
-            height: compact ? 62 : 68,
-            padding: const EdgeInsets.symmetric(horizontal: 6),
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 680),
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(compact ? 10 : 16, 0, compact ? 10 : 16, 12),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(32),
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+              child: Container(
+                height: compact ? 62 : 68,
+                padding: const EdgeInsets.symmetric(horizontal: 6),
             decoration: BoxDecoration(
               gradient: RaagaColors.dockGradient,
               borderRadius: BorderRadius.circular(30),
@@ -63,14 +66,15 @@ class RaagaFloatingDock extends StatelessWidget {
                       curve: Curves.easeOutCubic,
                       margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 3),
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(22),
+                        borderRadius: BorderRadius.circular(26),
                         gradient: selected ? RaagaColors.accentGradient : null,
                         boxShadow: selected
                             ? [
                                 BoxShadow(
-                                  color: RaagaColors.amberGlow.withValues(alpha: 0.40),
-                                  blurRadius: 12,
-                                  offset: const Offset(0, 3),
+                                  color: RaagaColors.amberGlow.withValues(alpha: 0.45),
+                                  blurRadius: 16,
+                                  spreadRadius: 1,
+                                  offset: const Offset(0, 2),
                                 ),
                               ]
                             : null,
@@ -103,6 +107,8 @@ class RaagaFloatingDock extends StatelessWidget {
           ),
         ),
       ),
+    ),
+    ),
     );
   }
 }
@@ -121,8 +127,11 @@ class RaagaMiniPlayer extends StatelessWidget {
         if (song == null) return const SizedBox.shrink();
         final isFav = state.isFavorite(song.id);
 
-        return Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+        return Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 680),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
           child: GestureDetector(
             onTap: onExpand,
             child: ClipRRect(
@@ -230,6 +239,8 @@ class RaagaMiniPlayer extends StatelessWidget {
               ),
             ),
           ),
+        ),
+        ),
         );
       },
     );
