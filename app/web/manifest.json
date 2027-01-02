@@ -1,12 +1,12 @@
 {
-    "name": "SWARAA",
+    "name": "SWARAA — Telugu Music & Live FM",
     "short_name": "SWARAA",
-    "start_url": ".",
+    "start_url": "/",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
-    "orientation": "portrait-primary",
+    "background_color": "#FFFBE6",
+    "theme_color": "#141411",
+    "description": "Personal Telugu music streaming, full-length songs, and live 24/7 Telugu FM Radio.",
+    "orientation": "any",
     "prefer_related_applications": false,
     "icons": [
         {
