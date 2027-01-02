@@ -1,4 +1,4 @@
-﻿# Creates SWARAA Desktop and Start Menu shortcuts with custom Black & Light Yellow icon.
+# Creates SWARAA Desktop and Start Menu shortcuts with custom Black & Light Yellow icon.
 $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $vbsPath = Join-Path $scriptDir "SWARAA.vbs"
 $icoPath = Join-Path $scriptDir "swaraa.ico"
