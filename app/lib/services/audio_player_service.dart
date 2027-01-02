@@ -40,8 +40,32 @@ class RaagaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
   final ValueNotifier<double> volumeNotifier = ValueNotifier(1.0);
   final ValueNotifier<String?> activeQualityLabel = ValueNotifier(null);
   final ValueNotifier<String?> errorNotifier = ValueNotifier(null);
+  final ValueNotifier<Duration?> sleepRemainingNotifier = ValueNotifier(null);
+  Timer? _sleepTimer;
 
   String get preferredQuality => _preferredQuality;
+
+  /// Sets an automatic sleep timer (in minutes). Pass `0` or `null` to cancel.
+  void setSleepTimerMinutes(int? minutes) {
+    _sleepTimer?.cancel();
+    _sleepTimer = null;
+    if (minutes == null || minutes <= 0) {
+      sleepRemainingNotifier.value = null;
+      return;
+    }
+    sleepRemainingNotifier.value = Duration(minutes: minutes);
+    _sleepTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      final rem = sleepRemainingNotifier.value;
+      if (rem == null || rem.inSeconds <= 1) {
+        timer.cancel();
+        _sleepTimer = null;
+        sleepRemainingNotifier.value = null;
+        pause();
+      } else {
+        sleepRemainingNotifier.value = rem - const Duration(seconds: 1);
+      }
+    });
+  }
 
   RaagaAudioHandler({required this.localDb, this.onTrackPlayed, this.onRefreshStreamUrl}) {
     _initSessionAndListeners();
@@ -332,6 +356,7 @@ class RaagaAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
   Future<void> onTaskRemoved() async {
     await stop();
     _checkpointTimer?.cancel();
+    _sleepTimer?.cancel();
     await _player.dispose();
     return super.onTaskRemoved();
   }

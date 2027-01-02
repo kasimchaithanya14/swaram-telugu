@@ -185,10 +185,35 @@ class _RadioScreenState extends State<RadioScreen> with SingleTickerProviderStat
                             ),
                           ],
                         ),
-                        IconButton(
-                          tooltip: 'Refresh Stations',
-                          icon: const Icon(Icons.refresh_rounded),
-                          onPressed: _loadStationsAndPresets,
+                        Row(
+                          children: [
+                            ValueListenableBuilder<Duration?>(
+                              valueListenable: state.audio.sleepRemainingNotifier,
+                              builder: (_, rem, __) => IconButton(
+                                tooltip: rem == null ? 'Sleep Timer' : 'Sleep in ${formatDuration(rem)}',
+                                icon: Icon(
+                                  Icons.bedtime_rounded,
+                                  color: rem != null ? RaagaColors.saffron : RaagaColors.lightText,
+                                ),
+                                onPressed: () {
+                                  const next = [15, 30, 60];
+                                  final curr = rem?.inMinutes ?? 0;
+                                  final pick = next.firstWhere((m) => m > curr, orElse: () => 0);
+                                  state.audio.setSleepTimerMinutes(pick == 0 ? null : pick);
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text(pick == 0 ? 'Radio sleep timer off' : 'Radio will stop in $pick min'),
+                                    ),
+                                  );
+                                },
+                              ),
+                            ),
+                            IconButton(
+                              tooltip: 'Refresh Stations',
+                              icon: const Icon(Icons.refresh_rounded),
+                              onPressed: _loadStationsAndPresets,
+                            ),
+                          ],
                         ),
                       ],
                     ),

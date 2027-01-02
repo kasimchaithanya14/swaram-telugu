@@ -371,6 +371,19 @@ class _PlayerScreenState extends State<PlayerScreen> {
                             label: const Text('Official'),
                           ),
                         IconButton(
+                          tooltip: 'Sleep Timer',
+                          icon: ValueListenableBuilder<Duration?>(
+                            valueListenable: state.audio.sleepRemainingNotifier,
+                            builder: (_, rem, __) => Icon(
+                              Icons.bedtime_rounded,
+                              color: rem != null ? RaagaColors.amberGlow : Colors.white70,
+                              size: 20,
+                            ),
+                          ),
+                          onPressed: () => _showSleepTimerSheet(context, state),
+                        ),
+                        IconButton(
+                          tooltip: 'Share Song',
                           icon: const Icon(Icons.share_rounded, color: Colors.white70, size: 20),
                           onPressed: () => Share.share('${song.title} — ${song.singersDisplay}'),
                         ),
@@ -388,6 +401,50 @@ class _PlayerScreenState extends State<PlayerScreen> {
           ),
         );
       },
+    );
+  }
+
+  void _showSleepTimerSheet(BuildContext context, AppState state) {
+    const options = [0, 15, 30, 45, 60, 90];
+    showModalBottomSheet(
+      context: context,
+      builder: (ctx) => Padding(
+        padding: const EdgeInsets.fromLTRB(18, 16, 18, 28),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Sleep Timer', style: Theme.of(ctx).textTheme.titleLarge),
+            const SizedBox(height: 6),
+            ValueListenableBuilder<Duration?>(
+              valueListenable: state.audio.sleepRemainingNotifier,
+              builder: (_, rem, __) => Text(
+                rem == null
+                    ? 'Automatically pause playback after a set time.'
+                    : 'Pausing in ${formatDuration(rem)}',
+                style: Theme.of(ctx).textTheme.bodySmall,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 10,
+              runSpacing: 10,
+              children: options.map((m) {
+                return ActionChip(
+                  label: Text(m == 0 ? 'Turn Off' : '$m min'),
+                  onPressed: () {
+                    state.audio.setSleepTimerMinutes(m == 0 ? null : m);
+                    Navigator.pop(ctx);
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text(m == 0 ? 'Sleep timer turned off' : 'Sleep timer set for $m minutes')),
+                    );
+                  },
+                );
+              }).toList(),
+            ),
+          ],
+        ),
+      ),
     );
   }
 

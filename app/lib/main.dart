@@ -131,9 +131,44 @@ class _RaagaShellState extends State<RaagaShell> {
       const ProfileScreen(),
     ];
 
-    return Scaffold(
-      extendBody: true,
-      body: Stack(
+    return Shortcuts(
+      shortcuts: <ShortcutActivator, Intent>{
+        const SingleActivator(LogicalKeyboardKey.space): const _TogglePlayIntent(),
+        const SingleActivator(LogicalKeyboardKey.arrowRight, shift: true): const _NextTrackIntent(),
+        const SingleActivator(LogicalKeyboardKey.arrowLeft, shift: true): const _PrevTrackIntent(),
+      },
+      child: Actions(
+        actions: <Type, Action<Intent>>{
+          _TogglePlayIntent: CallbackAction<_TogglePlayIntent>(
+            onInvoke: (_) {
+              final focused = FocusManager.instance.primaryFocus;
+              final isEditing = focused?.context?.widget is EditableText;
+              if (isEditing) return null;
+              final audio = context.read<AppState>().audio;
+              if (audio.isPlayingNotifier.value) {
+                audio.pause();
+              } else {
+                audio.play();
+              }
+              return null;
+            },
+          ),
+          _NextTrackIntent: CallbackAction<_NextTrackIntent>(
+            onInvoke: (_) {
+              context.read<AppState>().audio.skipToNext();
+              return null;
+            },
+          ),
+          _PrevTrackIntent: CallbackAction<_PrevTrackIntent>(
+            onInvoke: (_) {
+              context.read<AppState>().audio.skipToPrevious();
+              return null;
+            },
+          ),
+        },
+        child: Scaffold(
+          extendBody: true,
+          body: Stack(
         children: [
           AnimatedSwitcher(
             duration: const Duration(milliseconds: 260),
@@ -175,6 +210,20 @@ class _RaagaShellState extends State<RaagaShell> {
           ),
         ],
       ),
+    ),
+    ),
     );
   }
+}
+
+class _TogglePlayIntent extends Intent {
+  const _TogglePlayIntent();
+}
+
+class _NextTrackIntent extends Intent {
+  const _NextTrackIntent();
+}
+
+class _PrevTrackIntent extends Intent {
+  const _PrevTrackIntent();
 }

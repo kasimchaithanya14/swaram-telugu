@@ -128,6 +128,16 @@ class HomeScreen extends StatelessWidget {
               ),
             ),
             IconButton(
+              tooltip: 'Surprise Me',
+              icon: const Icon(Icons.casino_rounded),
+              onPressed: () {
+                final pool = state.sections.expand((s) => s.songs).toList();
+                if (pool.isEmpty) return;
+                pool.shuffle();
+                _openOrPlay(context, state, pool.first, pool.take(25).toList());
+              },
+            ),
+            IconButton(
               tooltip: 'Search',
               icon: const Icon(Icons.search_rounded),
               onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SearchScreen())),
@@ -158,7 +168,7 @@ class HomeScreen extends StatelessWidget {
   }
 
   Widget _buildQuickVibeChips(BuildContext context) {
-    final vibes = const [
+    const vibes = [
       ('Trending', 'latest telugu hit songs'),
       ('Melody', 'telugu melody songs'),
       ('Mass Beats', 'telugu mass dance songs'),
