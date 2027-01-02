@@ -222,6 +222,14 @@ describe('RAAGA API Server End-to-End', () => {
     assert.ok(fullOnlyRes.results.every((s) => s.playbackMode === 'full_stream' || s.playbackMode === 'local_file'));
   });
 
+  it('Returns live radio stations endpoint response structure', async () => {
+    const res = await fetch(`${baseUrl}/api/radio/stations`);
+    assert.equal(res.status, 200);
+    const body = (await res.json()) as { source: string; count: number; stations: unknown[] };
+    assert.ok(Array.isArray(body.stations));
+    assert.equal(body.count, body.stations.length);
+  });
+
   it('Serves official YouTube embed status and safe embed player HTML', async () => {
     const status = (await (await fetch(`${baseUrl}/api/youtube/status`)).json()) as {
       configured: boolean;

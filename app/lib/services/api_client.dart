@@ -186,7 +186,18 @@ class ApiClient {
   Future<void> reorderPlaylist(String playlistId, List<String> songIds) async =>
       _put('/api/library/playlists/$playlistId/reorder', {'songIds': songIds});
 
-  // Radio
+  // Radio (Live 24/7 Telugu FM Stations + Personal Seed Radio)
+  Future<List<Map<String, dynamic>>> getLiveRadioStations({String tag = 'all', String q = ''}) async {
+    final qs = Uri(queryParameters: {
+      if (tag.isNotEmpty && tag != 'all') 'tag': tag,
+      if (q.isNotEmpty) 'q': q,
+    }).query;
+    final data = await _get('/api/radio/stations${qs.isEmpty ? '' : '?$qs'}');
+    return (data['stations'] as List? ?? [])
+        .map((e) => Map<String, dynamic>.from(e as Map))
+        .toList();
+  }
+
   Future<List<Song>> startRadio(String seedType, String seedValue) async {
     final data = await _post('/api/radio/session', {'seedType': seedType, 'seedValue': seedValue});
     return (data['queue'] as List? ?? [])
